@@ -23,10 +23,10 @@ const DUR = 25;
 const subs = [
   { a: 0.0, b: 3.0, ja: '地平線まで落ちたとき\n体が[引きちぎられる]のはどっち？', en: 'Falling to the event horizon,\nwhich one tears your body apart?', noBurn: true },
   { a: 3.0, b: 6.0, ja: 'A 小さい　B 大きい', en: 'A: small   B: big' },
-  { a: 6.0, b: 12.0, ja: '答えは [A]\n地平線で、頭と足の引っぱりの差は[2000万G]', en: 'The answer is A.\nAt the horizon, head and feet are pulled apart by 20 million g' },
-  { a: 12.0, b: 18.0, ja: '天の川のまん中のブラックホールなら[1万分の1G]\n気づかずに地平線をこえる', en: 'At the center of the Milky Way: just 1/10,000 g.\nYou cross the horizon without noticing' },
-  { a: 18.0, b: 23.0, ja: '大きいほど地平線が遠く\n引っぱりの"[差]"が小さくなるから', en: 'The bigger it is, the farther the horizon,\nand the smaller the difference in pull' },
-  { a: 23.0, b: 25.0, ja: 'ただし、どちらも[二度と出られない]', en: 'But from either one, you never come back' },
+  { a: 6.0, b: 12.0, ja: '答えは [A]\n頭と足の差は[2000万G]', en: 'The answer is A.\nAt the horizon, head and feet are pulled apart by 20 million g' },
+  { a: 12.0, b: 18.0, ja: '天の川の中心は[1万分の1G]\n気づかずに地平線をこえる', en: 'At the center of the Milky Way: just 1/10,000 g.\nYou cross the horizon without noticing' },
+  { a: 18.0, b: 23.0, ja: '大きいほど地平線が遠く\n引っぱりの"[差]"が小さい', en: 'The bigger it is, the farther the horizon,\nand the smaller the difference in pull' },
+  { a: 23.0, b: 25.0, ja: 'でも、どちらも\n[二度と出られない]', en: 'But from either one, you never come back' },
 ];
 const cues = [
   { t: 0.05, type: 'pop' }, { t: 1.6, type: 'whoosh' }, { t: 3.0, type: 'tick' }, { t: 4.0, type: 'tick' }, { t: 5.0, type: 'tick' },
@@ -160,7 +160,7 @@ function draw(g, t) {
   // 23〜25: でも出られない
   if (t >= 23.0) {
     hole(g, 540, 660, 200, t, fade(t, 23, 26, 0.3));
-    TK.note(g, t, 23.0, 25.0, '出どころ: EHT Collaboration (2022) First Sgr A* Results I・IV（約400万倍）\nΔa ≈ 2GM·L / r³（ニュートンの近似）', { size: 28, y: 1140 });
+    TK.note(g, t, 23.0, 25.0, '出どころ: EHT Collaboration (2022)\nApJL 930, L12・L15（約400万倍）\nΔa ≈ 2GM·L / r³（ニュートンの近似）', { size: 28, y: 1140 });
   }
   if (t >= 6.8 && t < 23.0) TK.note(g, t, 6.8, 23.0, '身長2mの人が、足から落ちたときの目安', { size: 32 });
 }

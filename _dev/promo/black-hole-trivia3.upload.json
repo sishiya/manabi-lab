@@ -1,0 +1,16 @@
+{
+  "file": "_dev/promo/out/black-hole-trivia3-short.mp4",
+  "thumbnail": "_dev/promo/thumbs/black-hole-trivia3.jpg",
+  "privacy": "private",
+  "publishAt": "2026-12-01T21:00:00+09:00",
+  "captions": { "en": "_dev/promo/out/black-hole-trivia3-short.en.srt", "es": "_dev/promo/subs/black-hole-trivia3-short.es.srt", "ko": "_dev/promo/subs/black-hole-trivia3-short.ko.srt", "pt": "_dev/promo/subs/black-hole-trivia3-short.pt.srt", "zh-TW": "_dev/promo/subs/black-hole-trivia3-short.zh-TW.srt" },
+  "title": "【うんちく】大きいブラックホールほど、落ちてもちぎれない #Shorts",
+  "description": "ブラックホールに足から落ちると、頭より足のほうが強く引っぱられます。この「引っぱりの差」で体がのびて引きちぎられるのは、じつは小さいブラックホールのほう。太陽の10倍のブラックホールでは、地平線に着いたとき、身長2mの人の頭と足の差は約2000万G。天の川のまん中のブラックホール（太陽の約400万倍）なら約1万分の1Gで、気づかずに地平線をこえます。\n\n大きいほど地平線が遠くにあり、引っぱりの差は距離の3乗で弱まるので、地平線での差は重さの2乗に反比例して小さくなります。ただし、どちらも地平線をこえたら二度と出られません。\n\n数字は、ニュートンの近似の式 Δa ≈ 2GM·L / r³（L=2m、r は地平線の半径）で計算した目安です。絵は模式図です。\n\nアプリ「ブラックホールの見え方」に関係する話です。\n\nアプリ: https://sishiya.github.io/manabi-lab/black-hole/\n\nしし屋 まなびラボ（ほかのアプリ）: https://sishiya.github.io/manabi-lab/\n\n出どころ（天の川のまん中のブラックホールの重さ）: Event Horizon Telescope Collaboration (2022) \"First Sagittarius A* Event Horizon Telescope Results. I / IV\" The Astrophysical Journal Letters 930, L12・L15\n\n声: VOICEVOX:冥鳴ひまり\nBGM: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#うんちく #雑学 #まなびラボ",
+  "tags": ["ブラックホールの見え方", "ブラックホール", "潮汐力", "事象の地平線", "いて座A*", "宇宙", "うんちく", "雑学", "Shorts", "まなびラボ", "しし屋", "black hole", "spaghettification", "did you know"],
+  "localizations": {
+    "en": {
+      "title": "Did you know? The bigger the black hole, the less it tears you apart #Shorts",
+      "description": "Falling feet-first into a black hole, your feet are pulled harder than your head. That difference in pull stretches and tears a body apart — but it is the small black hole that does it. For a black hole of 10 solar masses, at the event horizon the difference between the head and feet of a 2 m person is about 20 million g. For the black hole at the center of the Milky Way (about 4 million solar masses) it is about 1/10,000 g, and you cross the horizon without noticing. Turn on English subtitles (CC).\n\nThe bigger the black hole, the farther out the horizon, and the difference in pull weakens with the cube of distance, so at the horizon it shrinks with the square of the mass. But from either one, you never come back.\n\nThe numbers are rough estimates from the Newtonian approximation Δa ≈ 2GM·L / r³ (L = 2 m, r = horizon radius). The drawings are simplified illustrations.\n\nRelated to the app \"What a Black Hole Looks Like\".\n\nApp (switch to English with the EN button): https://sishiya.github.io/manabi-lab/black-hole/\n\nShishiya Manabi Lab (more apps): https://sishiya.github.io/manabi-lab/?lang=en\n\nSource (mass of the Milky Way's black hole): Event Horizon Telescope Collaboration (2022) \"First Sagittarius A* Event Horizon Telescope Results. I / IV\" The Astrophysical Journal Letters 930, L12 and L15\n\nVoice: VOICEVOX:Meimei Himari\nMusic: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#DidYouKnow #Science"
+    }
+  }
+}
