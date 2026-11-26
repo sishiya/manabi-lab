@@ -1,0 +1,49 @@
+/* CDの虹色のしくみ */
+:root{--bg:#121a2a;--panel:#172235;--ink:#e8f0f4;--muted:#a3b4bf;--acc:#9fd8ff;--line:#2a3a52;
+  --f-display:'Dela Gothic One','Yu Gothic',sans-serif;--f-body:'Zen Kaku Gothic New','Yu Gothic',system-ui,sans-serif;--f-mono:'IBM Plex Mono',Consolas,monospace;color-scheme:dark}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);overflow-x:hidden}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+
+/* スマホ: 絵と結果を上に固定、ボタンと説明は下でスクロール */
+#app{display:flex;flex-direction:column}
+#view{position:sticky;top:0;z-index:2;background:var(--bg)}
+#stage{position:relative;height:58vh;min-height:260px;touch-action:none;overflow:hidden}
+#cv,#ov,#sec{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cv{cursor:grab}
+#sec{z-index:1;background:#0c1420}
+.float{position:absolute;right:10px;top:10px;z-index:2;min-height:38px;padding:0 12px;border-radius:8px;border:1px solid #ffc95a;background:rgba(18,26,42,.85);color:#ffc95a;cursor:pointer;font-size:14px}
+.float.on{background:#ffc95a;color:#0c1420;font-weight:700}
+#nogl{position:absolute;inset:0;display:grid;place-items:center;padding:16px;color:var(--muted)}
+#result{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;font-size:14px;line-height:1.35;border-bottom:1px solid var(--line)}
+#sw{flex:0 0 22px;height:22px;border-radius:50%;border:1px solid #fff4;background:#000}
+#panel{padding:4px 16px 32px;display:flex;flex-direction:column;gap:12px}
+#top h1{font-family:var(--f-display);font-weight:400;font-size:20px;margin:8px 0 4px}
+.lead{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+.grp{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.lbl{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:8px}
+.hint{font-size:12px;color:var(--muted);line-height:1.6}
+button{font:inherit;color:var(--ink)}
+.act{flex:1;min-height:40px;border-radius:8px;border:1px solid #4a6a8a;background:#20324a;cursor:pointer}
+.act:active{background:#2b4566}
+.seg{display:flex;border:1px solid #4a6a8a;border-radius:8px;overflow:hidden}
+.seg button{flex:1;min-height:38px;border:0;border-right:1px solid #4a6a8a;background:transparent;cursor:pointer;font-size:14px;padding:0 4px}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--acc);color:#0c1420;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:28px}
+.sl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.more{border-top:1px solid var(--line);padding-top:8px;color:var(--muted);font-size:14px;line-height:1.8}
+.more summary{cursor:pointer;color:var(--ink);min-height:32px}
+.more h3{font-size:14px;color:var(--ink);margin:12px 0 4px}
+.more ul{padding-left:20px;margin:4px 0}
+.more a{color:var(--acc)}
+.eq{font-family:var(--f-mono);color:var(--ink);background:#0d1522;padding:8px 10px;border-radius:6px}
+
+/* パソコン: 絵を左に大きく、操作は右の列 */
+@media (min-width:900px){
+  #app{flex-direction:row;height:100vh}
+  #view{flex:1;position:relative;display:flex;flex-direction:column;min-width:0}
+  #stage{flex:1;height:auto}
+  #panel{width:340px;flex:0 0 340px;overflow-y:auto;border-left:1px solid var(--line)}
+}

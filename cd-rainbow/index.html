@@ -1,0 +1,111 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CDの虹色のしくみ</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23121a2a'/><circle cx='32' cy='32' r='22' fill='none' stroke='%239fd8ff' stroke-width='4'/><circle cx='32' cy='32' r='5' fill='%23ffc95a'/></svg>">
+<script>/* アクセス解析 Google Analytics 4（GitHub Pages で開いたときだけ。ローカル・Artifact では読まない。RULES 8.1） */(function(){if(location.hostname!=='sishiya.github.io')return;var id='G-E2VPYKV2Y9',s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false});})();</script>
+<script src="../assets/power.js?v=1"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=IBM+Plex+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css?v=1">
+
+<div id="app">
+  <section id="view">
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <canvas id="ov"></canvas>
+      <canvas id="sec" hidden></canvas>
+      <button id="secBtn" class="float">断面の波を見る</button>
+      <div id="nogl" hidden>この端末では WebGL2 が使えないため、表示できません。</div>
+    </div>
+    <div id="result"><span id="sw"></span><span id="resText">円盤の上をタップすると、そこで目に来ている光を計算します</span></div>
+  </section>
+
+  <aside id="panel">
+    <header id="top"><h1>CDの虹色のしくみ</h1>
+      <p class="lead">CDの面には 1.6 µm おきに溝がならび、白い光を色ごとにちがう向きへ返します。円盤のどこにでも寄って、溝とピットまで拡大できます。</p>
+    </header>
+
+    <div class="grp">
+      <div class="lbl">拡大</div>
+      <div class="row">
+        <button id="zIn" class="act">＋ 寄る</button><button id="zOut" class="act">− 引く</button><button id="zAll" class="act">全体</button>
+      </div>
+      <input id="zoom" type="range" min="0" max="1000" value="0" aria-label="拡大">
+      <div class="hint" id="scaleText">見えている幅: 12 cm</div>
+    </div>
+
+    <div class="grp" id="secGrp" hidden>
+      <div class="lbl">断面の波（溝をまたぐ向きに切った断面）</div>
+      <label class="sl">波長 <input id="secNm" type="range" min="380" max="780" value="520"> <span id="secNmText">520 nm</span></label>
+      <div class="row"><button id="secPlay" class="act">止める</button><button id="secClose" class="act">円盤にもどる</button></div>
+      <div class="hint">溝1本ずつから返る小さな波が重なり、山と山がそろう向き（黄の矢印）だけ強くなります。波長を変えると向きが変わります。</div>
+    </div>
+
+    <div class="grp">
+      <div class="lbl">ドラッグで動かすもの</div>
+      <div class="seg" id="segDrag"><button data-v="eye" class="on">目（見る角度）</button><button data-v="bulb">光</button></div>
+      <label class="sl">目の高さ <input id="eyeEl" type="range" min="5" max="89" value="35"></label>
+      <label class="sl">光の高さ <input id="bulbEl" type="range" min="2" max="89" value="62"></label>
+    </div>
+
+    <div class="grp">
+      <div class="lbl">円盤</div>
+      <div class="seg" id="segDisc"><button data-v="cd" class="on">CD</button><button data-v="dvd">DVD</button><button data-v="bd">ブルーレイ</button></div>
+      <div class="hint" id="discText"></div>
+    </div>
+
+    <div class="grp">
+      <div class="lbl">光</div>
+      <div class="seg" id="segLight"><button data-v="bulb" class="on">電球</button><button data-v="sun">太陽</button><button data-v="red">赤</button><button data-v="green">緑</button><button data-v="blue">青</button></div>
+      <div class="hint">赤・緑・青は1色だけのレーザー光（広げて円盤全体に当てたもの）</div>
+    </div>
+
+    <details class="more">
+      <summary>なぜ虹色になるの？</summary>
+      <p>溝1本ずつから返る光の波が重なり、山と山がそろう向きだけ強くなります。そろう向きは色（波長）ごとにちがうので、白い光が虹に分かれます。</p>
+      <p class="eq">d (sin θ<sub>出</sub> − sin θ<sub>入</sub>) = m λ<br><small>d: 溝の間かく　λ: 波長　m: 次数（1次・2次…）</small></p>
+      <p>溝は円盤の中心のまわりを回っているので、強め合う向きは場所ごとに変わります。そのため、光の映り込みから中心をはさんで、放射状の虹の帯ができます。</p>
+      <p>ブルーレイは溝の間かく（0.32 µm）が光の波長より短いので、真上近くからは虹が出ません。光と目が同じ側から、ななめに見たときだけ、波長の短い色が出ます。</p>
+    </details>
+
+    <details class="more" id="about">
+      <summary>このアプリについて</summary>
+      <p>虹の色は絵の具で塗っていません。円盤の1点ずつ、光源・目・溝の向きから「どの波長が、何次の回折で目に来るか」を計算し、人の目の感じ方（等色関数）で色にしています。</p>
+      <h3>計算のしかた</h3>
+      <ul>
+        <li>回折の向き: 面に沿った光の向きの成分で、出 = 入 + m·(λ/d)·（溝に直角な向き）。透明な板（屈折率 1.55）は平らなので向きは変わりません。板の中にとじこめられる次数は目に届きません。</li>
+        <li>次数ごとの明るさ: ピットの幅・深さから、反射した光の位相のでこぼこを作り、そのフーリエ成分で求めました（うすい位相の近似）。</li>
+        <li>もや: ピットの長さは信号しだいでばらばらなので、トラックに沿った向きにはきれいな格子にならず、うすく散らばります。その分も同じ近似で入れています。</li>
+        <li>光源は大きさのある円（電球は半径 3 cm を 1 m 先に、太陽は見かけの半径 0.27°）。</li>
+      </ul>
+      <h3>簡単にしたところ</h3>
+      <ul>
+        <li>ピットの幅・深さは推定です（規格では決まっていません）。深さで色の明るさが変わります。</li>
+        <li>うすい位相の近似は、CD ではおおむね合いますが、DVD では誤差が大きく、ブルーレイでは合いません（明るさの目安として見てください。向きは正確です）。</li>
+        <li>偏光、板の厚さによる像のずれ、板の色のにじみは入れていません。机は暗い布、部屋は暗いとしています。</li>
+        <li>明るさは見やすいようにそろえました。1色の光のあざやかさは画面では表せないので、白を少し足しています。</li>
+        <li>拡大した溝とピットは ※ 模式図です。ピットの並びは規格の長さの範囲のでたらめな信号で、本物の音楽ではありません。また 0.5 µm より細かいものは、ふつうの光の顕微鏡ではぼやけて見えません。</li>
+      </ul>
+      <h3>おもな出どころ</h3>
+      <ul>
+        <li>ECMA-130 (1996) Data interchange on read-only 120 mm optical data disks (CD-ROM) — トラックの間かく 1.6 µm、読む速さ 1.2〜1.4 m/s、レーザー 780 nm、板 1.2 mm・屈折率 1.55。<a href="https://ecma-international.org/publications-and-standards/standards/ecma-130/" target="_blank" rel="noopener">ECMA</a></li>
+        <li>ECMA-267 (2001) 120 mm DVD — トラックの間かく 0.74 µm、650 nm。<a href="https://ecma-international.org/publications-and-standards/standards/ecma-267/" target="_blank" rel="noopener">ECMA</a></li>
+        <li>Blu-ray Disc Association, White Paper Blu-ray Disc Format (2004〜) — トラックの間かく 0.32 µm、405 nm。</li>
+        <li>Stam, J. (1999) Diffraction Shaders. SIGGRAPH 99, 101–110 — 面のでこぼこのフーリエで回折の明るさを出す考え方。</li>
+        <li>Wyman, C., Sloan, P.-P., Shirley, P. (2013) Simple Analytic Approximations to the CIE XYZ Color Matching Functions. JCGT 2(2) — 等色関数（CIE 1931）。</li>
+        <li>CIE 標準の光 A（2856 K）— 電球の色。</li>
+      </ul>
+      <h3>使っているもの</h3>
+      <p>フォント: Google Fonts（SIL Open Font License）</p>
+    </details>
+  </aside>
+</div>
+
+<script src="js/optics.js?v=1"></script>
+<script src="js/shaders.js?v=1"></script>
+<script src="js/scene.js?v=1"></script>
+<script src="js/overlay.js?v=1"></script>
+<script src="js/section.js?v=1"></script>
+<script src="js/main.js?v=1"></script>
