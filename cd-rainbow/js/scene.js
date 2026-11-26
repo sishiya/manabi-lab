@@ -14,7 +14,7 @@ window.Scene = (() => {
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const norm = a => mul(a, 1 / Math.hypot(a[0], a[1], a[2]));
   function camera(S, aspect) {
-    const E = sph(S.eye.R, S.eye.el, S.eye.az);
+    const E = add(S.aim, sph(S.eye.R, S.eye.el, S.eye.az)); // 目は「見る所」のまわりを回る（どこを拡大していても、その点を中心にまわせる）
     const fwd = norm(sub(S.aim, E));
     let right = norm(cross(fwd, [0, 0, 1])); const up = cross(right, fwd);
     const tanH = Math.tan(S.fov / 2);

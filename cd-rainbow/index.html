@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=IBM+Plex+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=2">
 
 <div id="app">
   <section id="view">
@@ -20,6 +20,7 @@
       <div id="nogl" hidden>この端末では WebGL2 が使えないため、表示できません。</div>
     </div>
     <div id="result"><span id="sw"></span><span id="resText">円盤の上をタップすると、そこで目に来ている光を計算します</span></div>
+    <div id="secNav" hidden><button id="secPrev" class="nav">‹ まえ</button><span id="secCap"></span><button id="secNext" class="nav next">つぎへ ›</button></div>
   </section>
 
   <aside id="panel">
@@ -40,13 +41,25 @@
       <div class="lbl">断面の波（溝をまたぐ向きに切った断面）</div>
       <label class="sl">波長 <input id="secNm" type="range" min="380" max="780" value="520"> <span id="secNmText">520 nm</span></label>
       <div class="row"><button id="secPlay" class="act">止める</button><button id="secClose" class="act">円盤にもどる</button></div>
-      <div class="hint">溝1本ずつから返る小さな波が重なり、山と山がそろう向き（黄の矢印）だけ強くなります。波長を変えると向きが変わります。</div>
+      <details class="more">
+        <summary>この図の見方（くわしく）</summary>
+        <ul>
+          <li>CD を溝に直角な向きに切って、横から見た図です。下の灰色がアルミの反射の面、上は透明な板（ポリカーボネート）の中です。光は上から入って、下の面で返ります。</li>
+          <li>色のついた縞は、返ってきた光の波です。明るい所が波の山、暗い所が谷。縞が進む向きが、光の進む向きです。波長は板の中では 1/1.55 に縮みます。</li>
+          <li>点線は、溝の間かく d と波長 λ から式で出した「強め合う向き」です（d(sinθ出 − sinθ入) = mλ）。波の計算とは別に引いた線ですが、波の筋とそろいます。</li>
+          <li>「とじこめ」の筋は、板の上の面で全反射して、空気へ出られません。目に届くのは黄の筋だけです。</li>
+          <li>1〜3 と 5 は、溝1本を「小さな波の出どころ1つ」として簡単にした図です。4 は、ピットの幅・深さ（推定）から計算した反射で、0次（ふつうの鏡の反射）がいちばん強くなります。筋の向きはどれも同じです。</li>
+          <li>断面の向きだけを描いています（光の向きのうち、溝に直角な成分）。2次元の波で、トラックに沿ったピットの並びは平均にしています。</li>
+          <li>本物の光の波は 1 秒に約 600 兆回ふるえます。見えるように、約 10¹⁵ 倍ゆっくりにしています（※ 演出）。</li>
+        </ul>
+      </details>
     </div>
 
     <div class="grp">
-      <div class="lbl">ドラッグで動かすもの</div>
+      <div class="lbl">ドラッグでまわすもの</div>
       <div class="seg" id="segDrag"><button data-v="eye" class="on">目（見る角度）</button><button data-v="bulb">光</button></div>
-      <label class="sl">目の高さ <input id="eyeEl" type="range" min="5" max="89" value="35"></label>
+      <div class="hint">ドラッグ: まわす　右ドラッグ・Shift＋ドラッグ: 動かす　ホイール: 拡大・縮小（スマホは2本指で動かす・拡大）</div>
+      <label class="sl">目の高さ <input id="eyeEl" type="range" min="3" max="89" value="35"></label>
       <label class="sl">光の高さ <input id="bulbEl" type="range" min="2" max="89" value="62"></label>
     </div>
 
@@ -105,7 +118,7 @@
 
 <script src="js/optics.js?v=1"></script>
 <script src="js/shaders.js?v=1"></script>
-<script src="js/scene.js?v=1"></script>
+<script src="js/scene.js?v=2"></script>
 <script src="js/overlay.js?v=1"></script>
-<script src="js/section.js?v=1"></script>
-<script src="js/main.js?v=1"></script>
+<script src="js/section.js?v=2"></script>
+<script src="js/main.js?v=2"></script>

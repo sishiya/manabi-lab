@@ -13,8 +13,8 @@ const S = {
   eye: { R: 420, el: 35 * DEG, az: -90 * DEG },
   bulb: { R: 1000, el: 62 * DEG, az: 95 * DEG },
   aim: [0, 0, 0], fov: FOV_MAX,
-  probe: [-3.75, -40, 0],
-  sec: false, secNm: 520, secSinI: 0, secEye: null, secPlay: true,   // 調べている点（mm）
+  probe: [-3.75, -40, 0],   // 調べている点（mm）
+  sec: false, secNm: 520, secSinI: 0, secEye: null, secPlay: true, secStep: 0,
   bright: 30, expo: 1.0, env: 0.03,
 };
 let ok = false;
@@ -87,46 +87,73 @@ function updateResult() {
 
 // ---------- 操作 ----------
 function clampAim() { const r = Math.hypot(S.aim[0], S.aim[1]); if (r > 70) { S.aim[0] *= 70 / r; S.aim[1] *= 70 / r; } }
-// 画面の点（px）を動かさずに視野を k 倍（虫めがね）
+const R_MIN = 420, R_MAX = 1100; // 全体を見るときの目の距離（mm）。縮小しきったら目が遠ざかる
+// 画面の点（px）を動かさずに拡大・縮小（k>1 で縮小）。視野を狭める（虫めがね）。いちばん広い視野より先は目が遠ざかる
 function zoomAt(k, px, py) {
-  const nf = Math.max(FOV_MIN, Math.min(FOV_MAX, S.fov * k)); if (nf === S.fov) return;
   const P = Scene.pickPx(S, cv, px, py);
-  S.fov = nf;
-  if (nf === FOV_MAX) S.aim = [0, 0, 0];
-  else if (P) for (let it = 0; it < 3; it++) { // P が同じ画面の点に来るよう、見る所をずらす
+  let f = S.fov, R = S.eye.R;
+  if (k > 1) { f = Math.min(FOV_MAX, f * k); const rest = S.fov * k / f; if (rest > 1) R = Math.min(R_MAX, R * rest); }
+  else { R = Math.max(R_MIN, R * k); const rest = S.eye.R * k / R; if (rest < 1) f = Math.max(FOV_MIN, f * rest); }
+  if (f === S.fov && R === S.eye.R) return;
+  S.fov = f; S.eye.R = R;
+  if (P) for (let it = 0; it < 3; it++) { // P が同じ画面の点に来るよう、見る所（と目）を平行にずらす
     const Q = Scene.pickPx(S, cv, px, py); if (!Q) break; S.aim[0] += P[0] - Q[0]; S.aim[1] += P[1] - Q[1];
   }
   clampAim(); invalidate(true);
 }
-function zoomed() { return S.fov < FOV_MAX * 0.7; }
-const ptrs = new Map(); let moved = 0, pinch0 = 0, last = null;
-cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.offsetX, e.offsetY]); moved = 0; last = [e.offsetX, e.offsetY]; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+// まわす: 目が「見る所」のまわりを回る（左右は何周でも、上下は机の上だけ）
+function orbit(dx, dy) { S.eye.az -= dx * 0.008; S.eye.el = Math.max(3 * DEG, Math.min(89.5 * DEG, S.eye.el + dy * 0.006)); syncSliders(); }
+function moveBulb(dx, dy) { S.bulb.az -= dx * 0.008; S.bulb.el = Math.max(2 * DEG, Math.min(89 * DEG, S.bulb.el - dy * 0.006)); syncSliders(); }
+// 動かす: つかんだ点が指についてくる
+function pan(x0, y0, x1, y1) { const P0 = Scene.pickPx(S, cv, x0, y0), P1 = Scene.pickPx(S, cv, x1, y1); if (P0 && P1) { S.aim[0] += P0[0] - P1[0]; S.aim[1] += P0[1] - P1[1]; clampAim(); } }
+
+// 左ドラッグ＝まわす（「光」を選ぶと光を動かす）、右ドラッグ・Shift＋ドラッグ・2本指＝動かす、ホイール・2本指＝拡大・縮小
+// 手をはなしても少しまわりつづけて止まる（慣性。止まったら描かない）
+const ptrs = new Map(); let moved = 0, pinch0 = 0, mid0 = null, last = null, btn = 0, vel = [0, 0], spinRaf = 0, lastT = 0;
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {} ptrs.set(e.pointerId, [e.offsetX, e.offsetY]);
+  moved = 0; last = [e.offsetX, e.offsetY]; btn = e.button === 2 || e.button === 1 || e.shiftKey ? 2 : 0; vel = [0, 0]; lastT = performance.now();
+  cancelAnimationFrame(spinRaf); spinRaf = 0; cv.style.cursor = 'grabbing';
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); mid0 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
+});
 cv.addEventListener('pointermove', e => {
   if (!ptrs.has(e.pointerId)) return;
   ptrs.set(e.pointerId, [e.offsetX, e.offsetY]);
   if (ptrs.size === 2) {
-    const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-    if (pinch0 > 0 && d > 0) { zoomAt(pinch0 / d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch0 = d; }
-    moved += 10; return;
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    if (mid0) pan(mid0[0], mid0[1], mid[0], mid[1]);
+    if (pinch0 > 0 && d > 0) zoomAt(pinch0 / d, mid[0], mid[1]);
+    pinch0 = d; mid0 = mid; moved += 10; invalidate(true); return;
   }
+  if (ptrs.size > 2) return;
   const dx = e.offsetX - last[0], dy = e.offsetY - last[1]; last = [e.offsetX, e.offsetY]; moved += Math.abs(dx) + Math.abs(dy);
   if (moved < 4) return;
-  if (S.drag === 'bulb') { S.bulb.az -= dx * 0.008; S.bulb.el = Math.max(2 * DEG, Math.min(89 * DEG, S.bulb.el - dy * 0.006)); syncSliders(); }
-  else if (zoomed()) { const P0 = Scene.pickPx(S, cv, e.offsetX - dx, e.offsetY - dy), P1 = Scene.pickPx(S, cv, e.offsetX, e.offsetY); if (P0 && P1) { S.aim[0] += P0[0] - P1[0]; S.aim[1] += P0[1] - P1[1]; clampAim(); } }
-  else { S.eye.az -= dx * 0.008; S.eye.el = Math.max(5 * DEG, Math.min(89 * DEG, S.eye.el + dy * 0.006)); syncSliders(); }
+  const now = performance.now(), dt = Math.max(1, now - lastT); lastT = now;
+  if (btn === 2) pan(e.offsetX - dx, e.offsetY - dy, e.offsetX, e.offsetY);
+  else if (S.drag === 'bulb') moveBulb(dx, dy);
+  else { orbit(dx, dy); vel = [dx / dt * 16, dy / dt * 16]; }
   invalidate(true);
 });
+function spin() {
+  spinRaf = 0; if (Power.away) return;
+  vel = [vel[0] * 0.92, vel[1] * 0.92];
+  if (Math.hypot(vel[0], vel[1]) < 0.3) { invalidate(false); return; }
+  orbit(vel[0], vel[1]); invalidate(true); spinRaf = requestAnimationFrame(spin);
+}
 function up(e) {
-  if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); pinch0 = 0;
-  if (moved < 4 && ptrs.size === 0) { const P = Scene.pickPx(S, cv, e.offsetX, e.offsetY); if (P) { S.probe = P; invalidate(false); if (S.sec) secSync(); } }
+  if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); pinch0 = 0; mid0 = null; cv.style.cursor = '';
+  if (ptrs.size === 1) { last = [...ptrs.values()][0]; return; }  // 2本指から1本に: そこから続ける
+  if (moved < 4 && ptrs.size === 0) { const P = Scene.pickPx(S, cv, e.offsetX, e.offsetY); if (P) { S.probe = P; invalidate(false); if (S.sec) secSync(); } return; }
+  if (ptrs.size === 0 && btn === 0 && S.drag === 'eye' && performance.now() - lastT < 80) spinRaf = requestAnimationFrame(spin);
 }
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(Math.exp(e.deltaY * 0.0015), e.offsetX, e.offsetY); }, { passive: false });
+cv.addEventListener('wheel', e => { e.preventDefault(); const d = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY; zoomAt(Math.exp(Math.max(-1, Math.min(1, d * 0.002))), e.offsetX, e.offsetY); }, { passive: false });
 
 function probeScreen() { const p = Scene.project(S, cv, S.probe); const w = cv.clientWidth, h = cv.clientHeight; return p && p[0] >= 0 && p[0] <= w && p[1] >= 0 && p[1] <= h ? p : [w / 2, h / 2]; }
 $('zIn').onclick = () => { const [x, y] = probeScreen(); zoomAt(1 / 4, x, y); };
 $('zOut').onclick = () => { zoomAt(4, cv.clientWidth / 2, cv.clientHeight / 2); };
-$('zAll').onclick = () => { S.fov = FOV_MAX; S.aim = [0, 0, 0]; invalidate(false); };
+$('zAll').onclick = () => { S.fov = FOV_MAX; S.eye.R = R_MIN; S.aim = [0, 0, 0]; invalidate(false); };
 $('zoom').oninput = e => {
   const f = FOV_MAX * Math.pow(FOV_MIN / FOV_MAX, e.target.value / 1000); const [x, y] = probeScreen(); zoomAt(f / S.fov, x, y);
 };
@@ -147,7 +174,7 @@ invalidate(false);
 
 // ---------- 断面の波 ----------
 const sec = $('sec'), sctx = sec.getContext('2d');
-let secT = 0, secLast = 0, secRaf = 0;
+let secT = 0, secLast = 0, secRaf = 0, sweepT = 0, sweepDir = 1, sweep = false;
 function secSync() {
   // 調べている点の光の向き（溝に直角な成分）と、見えている色の波長を持ちこむ
   const p = Scene.probe(S, cv.clientWidth / cv.clientHeight, S.probe);
@@ -156,7 +183,10 @@ function secSync() {
 }
 function secFrame(now) {
   secRaf = 0; if (!S.sec) return;
-  if (S.secPlay) secT += Math.min(0.05, (now - (secLast || now)) / 1000);
+  const dt = Math.min(0.05, (now - (secLast || now)) / 1000);
+  if (S.secPlay) secT += dt;
+  // 5段目「色を変えると」: 波長をゆっくり行き来させる（420〜680 nm、0.5 秒ごとに 20 nm）
+  if (S.secPlay && S.secStep === 4 && sweep) { sweepT += dt; if (sweepT > 0.5) { sweepT = 0; S.secNm += 20 * sweepDir; if (S.secNm >= 680 || S.secNm <= 420) sweepDir *= -1; $('secNm').value = S.secNm; $('secNmText').textContent = S.secNm + ' nm'; } }
   secLast = now;
   const r = sec.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
   if (sec.width !== Math.round(r.width * dpr)) { sec.width = Math.round(r.width * dpr); sec.height = Math.round(r.height * dpr); }
@@ -165,14 +195,25 @@ function secFrame(now) {
   if (S.secPlay) secRaf = requestAnimationFrame(secFrame); // 止めているときは描き直さない（電池）
 }
 function secKick() { if (!secRaf) { secLast = 0; secRaf = requestAnimationFrame(secFrame); } }
+function secStep(i) {
+  S.secStep = Math.max(0, Math.min(4, i));
+  $('secCap').textContent = Section.STEPS[S.secStep].c;
+  $('secPrev').disabled = S.secStep === 0; $('secNext').disabled = S.secStep === 4;
+  if (S.secStep === 3) secSync(); // 4段目は、調べている点の色にもどす
+  sweep = S.secStep === 4;
+  secKick();
+}
+$('secPrev').onclick = () => secStep(S.secStep - 1);
+$('secNext').onclick = () => secStep(S.secStep + 1);
 function setSec(on) {
-  S.sec = on; sec.hidden = !on; $('secGrp').hidden = !on; $('secBtn').classList.toggle('on', on); $('secBtn').textContent = on ? '円盤にもどる' : '断面の波を見る';
+  S.sec = on; sec.hidden = !on; $('secGrp').hidden = !on; $('secNav').hidden = !on; $('result').hidden = on;
+  if (on) secStep(0); $('secBtn').classList.toggle('on', on); $('secBtn').textContent = on ? '円盤にもどる' : '断面の波を見る';
   if (on) { secSync(); secKick(); } else invalidate(false);
 }
 $('secBtn').onclick = () => setSec(!S.sec);
 $('secClose').onclick = () => setSec(false);
 $('secPlay').onclick = () => { S.secPlay = !S.secPlay; $('secPlay').textContent = S.secPlay ? '止める' : 'うごかす'; secKick(); };
-$('secNm').oninput = e => { S.secNm = +e.target.value; $('secNmText').textContent = S.secNm + ' nm'; secKick(); };
+$('secNm').oninput = e => { sweep = false; S.secNm = +e.target.value; $('secNmText').textContent = S.secNm + ' nm'; secKick(); };
 Power.on({ pause() {}, resume() { if (S.sec) secKick(); } });
 
 // デバッグ用: 状態を見る・描かせる（ペインが隠れていると requestAnimationFrame が止まるため。RULES 5）
