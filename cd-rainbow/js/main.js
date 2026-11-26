@@ -15,6 +15,7 @@ const S = {
   aim: [0, 0, 0], fov: FOV_MAX,
   probe: [-3.75, -40, 0],   // 調べている点（mm）
   sec: false, secNm: 520, secSinI: 0, secEye: null, secPlay: true, secStep: 0,
+  rd: false, rdStep: 0, rdPlay: true, rdOff: 0, rdDust: 0.25,   // 読み取り機（rdOff: トラックからのずれ µm、rdDust: ほこりの位置 mm）
   bright: 30, expo: 1.0, env: 0.03,
 };
 let ok = false;
@@ -162,7 +163,7 @@ function seg(id, keyName, after) {
   box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[keyName] = b.dataset.v; for (const x of box.children) x.classList.toggle('on', x === b); after?.(); invalidate(false); });
 }
 function discText() { const d = O.DISCS[S.disc]; $('discText').textContent = `溝の間かく ${d.d} µm（規格）・ピットの幅 約${d.w} µm・深さ 約${d.h} µm（推定）`; }
-seg('segDisc', 'disc', () => { discText(); if (S.sec) { secSync(); secKick(); } }); seg('segLight', 'light'); seg('segDrag', 'drag');
+seg('segDisc', 'disc', () => { discText(); if (S.sec) { secSync(); secKick(); } if (S.rd) { Reader.reset(S); secKick(); } }); seg('segLight', 'light'); seg('segDrag', 'drag');
 $('eyeEl').oninput = e => { S.eye.el = e.target.value * DEG; invalidate(true); };
 $('bulbEl').oninput = e => { S.bulb.el = e.target.value * DEG; invalidate(true); };
 function syncSliders() { $('eyeEl').value = Math.round(S.eye.el / DEG); $('bulbEl').value = Math.round(S.bulb.el / DEG); }
@@ -174,7 +175,7 @@ invalidate(false);
 
 // ---------- 断面の波 ----------
 const sec = $('sec'), sctx = sec.getContext('2d');
-let secT = 0, secLast = 0, secRaf = 0, sweepT = 0, sweepDir = 1, sweep = false;
+let rdT = 0, secT = 0, secLast = 0, secRaf = 0, sweepT = 0, sweepDir = 1, sweep = false;
 function secSync() {
   // 調べている点の光の向き（溝に直角な成分）と、見えている色の波長を持ちこむ
   const p = Scene.probe(S, cv.clientWidth / cv.clientHeight, S.probe);
@@ -182,8 +183,19 @@ function secSync() {
   $('secNm').value = S.secNm; $('secNmText').textContent = S.secNm + ' nm';
 }
 function secFrame(now) {
-  secRaf = 0; if (!S.sec) return;
+  secRaf = 0; if (!S.sec && !S.rd) return;
   const dt = Math.min(0.05, (now - (secLast || now)) / 1000);
+  if (S.rd) { // 読み取り機（②は動かないので、さわったときだけ描く）
+    const live = S.rdPlay && S.rdStep !== 1;
+    const dtR = Math.min(0.25, (now - (secLast || now)) / 1000); // 描くのがおそい端末でも、進む速さは同じに
+    if (live) { rdT += dtR; Reader.advance(S, dtR); }
+    secLast = now;
+    const r = sec.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    if (sec.width !== Math.round(r.width * dpr) || sec.height !== Math.round(r.height * dpr)) { sec.width = Math.round(r.width * dpr); sec.height = Math.round(r.height * dpr); }
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0); Reader.draw(sctx, r.width, r.height, S, rdT);
+    if (live) secRaf = requestAnimationFrame(secFrame);
+    return;
+  }
   if (S.secPlay) secT += dt;
   // 5段目「色を変えると」: 波長をゆっくり行き来させる（420〜680 nm、0.5 秒ごとに 20 nm）
   if (S.secPlay && S.secStep === 4 && sweep) { sweepT += dt; if (sweepT > 0.5) { sweepT = 0; S.secNm += 20 * sweepDir; if (S.secNm >= 680 || S.secNm <= 420) sweepDir *= -1; $('secNm').value = S.secNm; $('secNmText').textContent = S.secNm + ' nm'; } }
@@ -203,9 +215,11 @@ function secStep(i) {
   sweep = S.secStep === 4;
   secKick();
 }
-$('secPrev').onclick = () => secStep(S.secStep - 1);
-$('secNext').onclick = () => secStep(S.secStep + 1);
+$('secPrev').onclick = () => S.rd ? rdStep(S.rdStep - 1) : secStep(S.secStep - 1);
+$('secNext').onclick = () => S.rd ? rdStep(S.rdStep + 1) : secStep(S.secStep + 1);
 function setSec(on) {
+  if (on && S.rd) setRd(false);
+  $('rdBtn').hidden = on;
   S.sec = on; sec.hidden = !on; $('secGrp').hidden = !on; $('secNav').hidden = !on; $('result').hidden = on;
   if (on) secStep(0); $('secBtn').classList.toggle('on', on); $('secBtn').textContent = on ? '円盤にもどる' : '断面の波を見る';
   if (on) { secSync(); secKick(); } else invalidate(false);
@@ -214,7 +228,32 @@ $('secBtn').onclick = () => setSec(!S.sec);
 $('secClose').onclick = () => setSec(false);
 $('secPlay').onclick = () => { S.secPlay = !S.secPlay; $('secPlay').textContent = S.secPlay ? '止める' : 'うごかす'; secKick(); };
 $('secNm').oninput = e => { sweep = false; S.secNm = +e.target.value; $('secNmText').textContent = S.secNm + ' nm'; secKick(); };
-Power.on({ pause() {}, resume() { if (S.sec) secKick(); } });
+
+// ---------- 読み取り機（4段。計算は readout.js、絵は reader.js） ----------
+function rdStep(i) {
+  S.rdStep = Math.max(0, Math.min(3, i));
+  $('secCap').textContent = Reader.STEPS[S.rdStep].c;
+  $('secPrev').disabled = S.rdStep === 0; $('secNext').disabled = S.rdStep === 3;
+  $('rdBack').hidden = S.rdStep < 2;
+  secKick();
+}
+function setRd(on) {
+  if (on && S.sec) setSec(false);
+  S.rd = on; sec.hidden = !on; $('rdGrp').hidden = !on; $('secNav').hidden = !on; $('result').hidden = on; $('secBtn').hidden = on;
+  $('rdBtn').classList.toggle('on', on); $('rdBtn').textContent = on ? '円盤にもどる' : '読み取り機を見る';
+  if (on) { Reader.reset(S); rdStep(0); } else invalidate(false);
+}
+$('rdBtn').onclick = () => setRd(!S.rd);
+$('rdClose').onclick = () => setRd(false);
+$('rdPlay').onclick = () => { S.rdPlay = !S.rdPlay; $('rdPlay').textContent = S.rdPlay ? '止める' : 'うごかす'; secKick(); };
+$('rdBack').onclick = () => { S.rdOff = 0; secKick(); };
+{ // ②ほこりを左右に、③④光の点を上下にずらす
+  let drag = null;
+  sec.addEventListener('pointerdown', e => { if (!S.rd) return; drag = { x: e.offsetX, y: e.offsetY }; try { sec.setPointerCapture(e.pointerId); } catch (_) {} Reader.dragTo(S, sec.clientWidth, sec.clientHeight, e.offsetX, e.offsetY, 0, 0); secKick(); });
+  sec.addEventListener('pointermove', e => { if (!S.rd || !drag) return; Reader.dragTo(S, sec.clientWidth, sec.clientHeight, e.offsetX, e.offsetY, e.offsetX - drag.x, e.offsetY - drag.y); drag = { x: e.offsetX, y: e.offsetY }; secKick(); });
+  const end = () => { drag = null; }; sec.addEventListener('pointerup', end); sec.addEventListener('pointercancel', end);
+}
+Power.on({ pause() {}, resume() { if (S.sec || S.rd) secKick(); } });
 
 // デバッグ用: 状態を見る・描かせる（ペインが隠れていると requestAnimationFrame が止まるため。RULES 5）
-window.__cdra = { S, O, setSec, secDraw() { const r = sec.getBoundingClientRect(); return Section.draw(sctx, r.width, r.height, S, secT); }, render() { dirty = true; rafOn = false; frame(); return info; }, probe: () => Scene.probe(S, cv.clientWidth / cv.clientHeight, S.probe), zoomAt, invalidate };
+window.__cdra = { S, O, setSec, setRd, rdStep, rdDraw() { const r = sec.getBoundingClientRect(); return Reader.draw(sctx, r.width, r.height, S, rdT); }, secDraw() { const r = sec.getBoundingClientRect(); return Section.draw(sctx, r.width, r.height, S, secT); }, render() { dirty = true; rafOn = false; frame(); return info; }, probe: () => Scene.probe(S, cv.clientWidth / cv.clientHeight, S.probe), zoomAt, invalidate };

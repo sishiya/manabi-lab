@@ -13,6 +13,8 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-bod
 #cv{cursor:grab;user-select:none}
 #sec{z-index:1;background:#0c1420}
 .float{position:absolute;right:10px;top:10px;z-index:2;min-height:38px;padding:0 12px;border-radius:8px;border:1px solid #ffc95a;background:rgba(18,26,42,.85);color:#ffc95a;cursor:pointer;font-size:14px}
+.float.f2{top:56px}
+#secBtn[hidden]+#rdBtn{top:10px}
 .float.on{background:#ffc95a;color:#0c1420;font-weight:700}
 #nogl{position:absolute;inset:0;display:grid;place-items:center;padding:16px;color:var(--muted)}
 #result{display:flex;align-items:center;gap:8px;min-height:64px;padding:6px 12px;font-size:14px;line-height:1.35;border-bottom:1px solid var(--line)}

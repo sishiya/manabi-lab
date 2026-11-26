@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=IBM+Plex+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=3">
 
 <div id="app">
   <section id="view">
@@ -17,6 +17,7 @@
       <canvas id="ov"></canvas>
       <canvas id="sec" hidden></canvas>
       <button id="secBtn" class="float">断面の波を見る</button>
+      <button id="rdBtn" class="float f2">読み取り機を見る</button>
       <div id="nogl" hidden>この端末では WebGL2 が使えないため、表示できません。</div>
     </div>
     <div id="result"><span id="sw"></span><span id="resText">円盤の上をタップすると、そこで目に来ている光を計算します</span></div>
@@ -51,6 +52,21 @@
           <li>1〜3 と 5 は、溝1本を「小さな波の出どころ1つ」として簡単にした図です。4 は、ピットの幅・深さ（推定）から計算した反射で、0次（ふつうの鏡の反射）がいちばん強くなります。筋の向きはどれも同じです。</li>
           <li>断面の向きだけを描いています（光の向きのうち、溝に直角な成分）。2次元の波で、トラックに沿ったピットの並びは平均にしています。</li>
           <li>本物の光の波は 1 秒に約 600 兆回ふるえます。見えるように、約 10¹⁵ 倍ゆっくりにしています（※ 演出）。</li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="grp" id="rdGrp" hidden>
+      <div class="lbl">読み取り機（円盤の切りかえで CD・DVD・ブルーレイをくらべられます）</div>
+      <div class="row"><button id="rdPlay" class="act">止める</button><button id="rdBack" class="act" hidden>トラックへ</button><button id="rdClose" class="act">円盤にもどる</button></div>
+      <details class="more">
+        <summary>この図の見方（くわしく）</summary>
+        <ul>
+          <li>1: 下から見上げた向きです。円盤は読む面を下にして回ります。光は対物レンズでしぼられ、厚さ 1.2 mm の板（CD）を通って、上の溝の面で1点に集まります。返った光は同じ道をもどり、ななめの鏡（ビームスプリッター）を通りぬけて受光器に入ります。大きさは本物の比ではありません（※ 模式）。</li>
+          <li>2: 板の厚さと光の角度は本物の比です。板の中の光の角度は sinθ = NA ÷ 屈折率。CD では表面で光の幅が約 0.7 mm あるので、0.1 mm のほこりがあっても返る光は少し減るだけです。ブルーレイは板（カバー層）が 0.1 mm しかないので、同じほこりの影響が大きくなります（そのため表面がかたく作られています）。</li>
+          <li>3: 上から見たピットの列です。光の点は、丸いレンズの口（NA）から計算した形（エアリーの円盤。まわりのうすい輪も）で、大きさは約 1.22 × 波長 ÷ NA。返る光の強さは、光の点が当たる面の反射（ピットは深さのぶん位相がずれる）を2次元のフーリエ変換で広げ、レンズの口に戻る分だけ足して計算しています。となりのトラックも入っています。</li>
+          <li>4: 本物の CD の信号（EFM）は、ピットの端が「1」、それ以外が「0」で、1 と 1 のあいだに 0 が 2〜10 個あります。ここでは返る光を平均の高さで切り、横切った所を T（CD は 0.278 µm）のマスにそろえて読んでいます。トラックから光の点をずらすと、読みちがいが出ます。</li>
+          <li>簡単にしたところ: 偏光なし、レンズの口は一様に明るい、ピットの幅・深さは推定、ピントとトラックの追いかけ（本物はレンズを小さく動かして合わせ続ける）はぴったり、信号を直す回路（イコライザ・PRML）はなし。ピットの並びはでたらめな信号です。</li>
         </ul>
       </details>
     </div>
@@ -109,6 +125,8 @@
         <li>Stam, J. (1999) Diffraction Shaders. SIGGRAPH 99, 101–110 — 面のでこぼこのフーリエで回折の明るさを出す考え方。</li>
         <li>Wyman, C., Sloan, P.-P., Shirley, P. (2013) Simple Analytic Approximations to the CIE XYZ Color Matching Functions. JCGT 2(2) — 等色関数（CIE 1931）。</li>
         <li>CIE 標準の光 A（2856 K）— 電球の色。</li>
+        <li>Hopkins, H. H. (1979) Diffraction theory of laser read-out systems for optical video discs. JOSA 69, 4–24 — 読み取りの光の計算の考え方。</li>
+        <li>Bouwhuis, G. ほか (1985) Principles of Optical Disc Systems. Adam Hilger — 読み取り機のしくみ。</li>
       </ul>
       <h3>使っているもの</h3>
       <p>フォント: Google Fonts（SIL Open Font License）</p>
@@ -121,4 +139,6 @@
 <script src="js/scene.js?v=2"></script>
 <script src="js/overlay.js?v=1"></script>
 <script src="js/section.js?v=2"></script>
-<script src="js/main.js?v=2"></script>
+<script src="js/readout.js?v=1"></script>
+<script src="js/reader.js?v=1"></script>
+<script src="js/main.js?v=3"></script>

@@ -31,5 +31,21 @@ for (const id of ['cd', 'bd']) { const h = O.hazePSD(O.DISCS[id], 8, 128); let t
 ok('等色関数 ȳ(555)≈1', near(O.cmf(555)[1], 1.0, 0.03), O.cmf(555)[1].toFixed(3));
 // 8. 見える波長の帯: CD、光は真上（a=0）、目は半径の向きに sin=0.344 → 1次の中心 550nm
 { const b = O.seenBands(O.DISCS.cd, [0, 0], [0.34375, 0], [1, 0], 0.03); const m1 = b.find(x => x.m === 1); ok('見える波長の帯 1次の中心 550nm', m1 && near(m1.center, 550, 0.5)); }
+// 9. 読み取り機（js/readout.js）
+{
+  const R = require('../js/readout.js');
+  for (const id of ['cd', 'dvd', 'bd']) {
+    const d = O.DISCS[id], r = R.make(d), N = r.N, row = r.spotI.slice(N / 2 * N, N / 2 * N + N);
+    let z = 0; for (let i = N / 2 + 1; i < N - 1; i++) if (row[i] < row[i - 1] && row[i] < row[i + 1]) { z = (i - N / 2) * r.dx; break; }
+    ok(`${d.name} 光の点の最初の暗い輪 0.61λ/NA`, near(z, 0.61 * d.laser / d.NA, r.dx), `${z.toFixed(3)} µm（格子 ${r.dx.toFixed(3)}）`);
+    const far = r.signal(0, 50 * d.d);    // ピットのない所（となりのトラックより遠く）＝鏡
+    ok(`${d.name} ピットのない所の返る光＝1`, near(far, 1, 1e-9));
+  }
+  const cd = O.DISCS.cd, r = R.make(cd), smp = []; for (let u = 0; u < 300 * cd.T; u += cd.T / 4) smp.push([u, r.signal(u, 0)]);
+  const sl = R.slice(smp, cd.T); let err = 0; for (let k = 8; k < 292; k++) if (r.trueBit(k) !== (sl.ones.has(k) ? 1 : 0)) err++;
+  ok('CD トラックの上では読みちがいなし', err === 0, `${err} か所`);
+  ok('CD 板の表面での光の幅 約0.73 mm', near(2 * r.footR, 0.73, 0.01), (2 * r.footR).toFixed(3));
+  ok('円の重なり: 中心で小さい円が全部入る・離れると0', near(R.overlap(1, 0.1, 0), 0.01, 1e-12) && R.overlap(1, 0.1, 1.2) === 0 && near(R.overlap(1, 1, 0), 1, 1e-12));
+}
 console.log(ng ? `NG ${ng} 件` : 'すべて OK');
 process.exit(ng ? 1 : 0);
