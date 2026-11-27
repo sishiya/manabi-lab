@@ -22,8 +22,8 @@
 const DUR = 25;
 const subs = [
   { a: 0.0, b: 2.0, ja: '恐竜の絵に、草が生えていない。あれ、じつはまちがい。', en: 'Dinosaur pictures never show grass. That’s actually wrong.', noBurn: true },
-  { a: 2.0, b: 7.0, ja: '草の化石は、恐竜がいなくなってから\n[1000万年あと]のものしかなかった。', en: 'The oldest grass fossils known were from\n10 million years after the dinosaurs.' },
-  { a: 7.0, b: 14.0, ja: 'ところがインドで、6500万年前の\n[恐竜のふん]の化石から…', en: 'Then in India, from fossil dinosaur dung\n65 million years old…' },
+  { a: 2.0, b: 7.0, ja: 'はっきりした草の化石は、恐竜が\nいなくなって[1000万年あと]のものだけ。', en: 'The oldest clear grass fossils known were from\n10 million years after the dinosaurs.' },
+  { a: 7.0, b: 14.0, ja: 'ところがインドで、恐竜の時代の\n終わりごろの[恐竜のふん]の化石から…', en: 'Then in India, from fossil dinosaur dung\nfrom the very end of the dinosaur age…' },
   { a: 14.0, b: 19.0, ja: '草の細胞にしかできない形の、[ガラスの小さな粒]が\n出てきた。それも[5種類]の草。', en: 'came tiny glassy grains with shapes only grass cells make,\nfrom five kinds of grass.' },
   { a: 19.0, b: 25.0, ja: '恐竜は、[草を食べていた]。\n博物館のジオラマにも、草を足さないと。', en: 'Dinosaurs ate grass.\nMuseum dioramas need some grass, too.' },
 ];
@@ -205,7 +205,7 @@ function draw(g, t) {
         PL.leader(g, 330 + 12, 410 + 14, PW / 2 - 60, 790, PL.RED);
         PL.label(g, '恐竜のふんの化石', PW / 2, 1020, 52, { color: PL.T.brown });
       }
-      if (t > 11.4) fadeIn(g, fade(t, 11.4, 14.0, 0.25), () => PL.label(g, '約[6500万年前]', PW / 2 + 270, 720, 52));
+      if (t > 11.4) fadeIn(g, fade(t, 11.4, 14.0, 0.25), () => PL.label(g, '恐竜の時代の[終わりごろ]', PW / 2 + 160, 720, 46));
     });
   }
   // 14〜19: 顕微鏡の中の粒（プラントオパール）5種類
