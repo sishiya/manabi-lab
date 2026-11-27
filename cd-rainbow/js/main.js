@@ -133,12 +133,15 @@ cv.addEventListener('pointermove', e => {
   const now = performance.now(), dt = Math.max(1, now - lastT); lastT = now;
   if (btn === 2) pan(e.offsetX - dx, e.offsetY - dy, e.offsetX, e.offsetY);
   else if (S.drag === 'bulb') moveBulb(dx, dy);
-  else { orbit(dx, dy); vel = [dx / dt * 16, dy / dt * 16]; }
+  else { // 慣性の速さ（1コマ 16ms あたり）。間が短いと大きく出すぎるので、ならして上限をつける
+    orbit(dx, dy); const k = 16 / Math.max(12, dt), cap = v => Math.max(-10, Math.min(10, v));
+    vel = [cap(vel[0] * 0.5 + dx * k * 0.5), cap(vel[1] * 0.5 + dy * k * 0.5)];
+  }
   invalidate(true);
 });
 function spin() {
   spinRaf = 0; if (Power.away) return;
-  vel = [vel[0] * 0.92, vel[1] * 0.92];
+  vel = [vel[0] * 0.88, vel[1] * 0.88];   // はなしたあと最大でも 約80 px ぶん
   if (Math.hypot(vel[0], vel[1]) < 0.3) { invalidate(false); return; }
   orbit(vel[0], vel[1]); invalidate(true); spinRaf = requestAnimationFrame(spin);
 }

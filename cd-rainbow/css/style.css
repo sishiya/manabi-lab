@@ -11,6 +11,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-bod
 #stage{position:relative;height:58vh;min-height:260px;touch-action:none;overflow:hidden}
 #cv,#ov,#sec{position:absolute;inset:0;width:100%;height:100%;display:block}
 #cv{cursor:grab;user-select:none}
+#ov{pointer-events:none} /* 重ね描きはマウスを通す（下の #cv が受ける） */
 #sec{z-index:1;background:#0c1420}
 .float{position:absolute;right:10px;top:10px;z-index:2;min-height:38px;padding:0 12px;border-radius:8px;border:1px solid #ffc95a;background:rgba(18,26,42,.85);color:#ffc95a;cursor:pointer;font-size:14px}
 .float.f2{top:56px}
