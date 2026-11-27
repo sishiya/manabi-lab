@@ -247,11 +247,33 @@ $('rdBtn').onclick = () => setRd(!S.rd);
 $('rdClose').onclick = () => setRd(false);
 $('rdPlay').onclick = () => { S.rdPlay = !S.rdPlay; $('rdPlay').textContent = S.rdPlay ? '止める' : 'うごかす'; secKick(); };
 $('rdBack').onclick = () => { S.rdOff = 0; secKick(); };
-{ // ②ほこりを左右に、③④光の点を上下にずらす
-  let drag = null;
-  sec.addEventListener('pointerdown', e => { if (!S.rd) return; drag = { x: e.offsetX, y: e.offsetY }; try { sec.setPointerCapture(e.pointerId); } catch (_) {} Reader.dragTo(S, sec.clientWidth, sec.clientHeight, e.offsetX, e.offsetY, 0, 0); secKick(); });
-  sec.addEventListener('pointermove', e => { if (!S.rd || !drag) return; Reader.dragTo(S, sec.clientWidth, sec.clientHeight, e.offsetX, e.offsetY, e.offsetX - drag.x, e.offsetY - drag.y); drag = { x: e.offsetX, y: e.offsetY }; secKick(); });
-  const end = () => { drag = null; }; sec.addEventListener('pointerup', end); sec.addEventListener('pointercancel', end);
+$('rdView').onclick = () => { Reader.resetCam(S); secKick(); };
+{ // 読み取り機: 左ドラッグ＝まわす、右・中ドラッグ／Shift＝動かす、ホイール・2本指＝拡大縮小、ほこり・光の点はつかんで動かす、ダブルクリック＝向きをもどす
+  const ptrs = new Map(); let mode = null, pinch = 0;
+  const pt = e => [e.offsetX, e.offsetY];
+  sec.addEventListener('contextmenu', e => { if (S.rd) e.preventDefault(); });
+  sec.addEventListener('pointerdown', e => {
+    if (!S.rd) return; ptrs.set(e.pointerId, pt(e)); try { sec.setPointerCapture(e.pointerId); } catch (_) {}
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); mode = 'two'; return; }
+    mode = Reader.hit(S, e.offsetX, e.offsetY) ? 'obj' : (e.button === 2 || e.button === 1 || e.shiftKey) ? 'pan' : 'orbit';
+    sec.style.cursor = mode === 'obj' ? 'grabbing' : 'move';
+  });
+  sec.addEventListener('pointermove', e => {
+    if (!S.rd) return;
+    if (!ptrs.has(e.pointerId)) { sec.style.cursor = Reader.hit(S, e.offsetX, e.offsetY) ? 'grab' : 'default'; return; }
+    const p0 = ptrs.get(e.pointerId), p = pt(e), dx = p[0] - p0[0], dy = p[1] - p0[1];
+    if (mode === 'two' && ptrs.size === 2) {
+      const other = [...ptrs.entries()].find(([k]) => k !== e.pointerId)[1], d1 = Math.hypot(p[0] - other[0], p[1] - other[1]);
+      if (pinch > 0) Reader.zoom(S, d1 / pinch); pinch = d1; Reader.pan(S, dx / 2, dy / 2);
+    } else if (mode === 'obj') Reader.dragObj(S, dx, dy);
+    else if (mode === 'pan') Reader.pan(S, dx, dy);
+    else if (mode === 'orbit') Reader.orbit(S, dx, dy);
+    ptrs.set(e.pointerId, p); secKick();
+  });
+  const end = e => { ptrs.delete(e.pointerId); if (ptrs.size === 0) { mode = null; sec.style.cursor = 'default'; } else if (mode === 'two') mode = 'orbit'; };
+  sec.addEventListener('pointerup', end); sec.addEventListener('pointercancel', end);
+  sec.addEventListener('wheel', e => { if (!S.rd) return; e.preventDefault(); const d = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY; Reader.zoom(S, Math.exp(-Math.max(-1, Math.min(1, d * 0.002)))); secKick(); }, { passive: false });
+  sec.addEventListener('dblclick', () => { if (S.rd) { Reader.resetCam(S); secKick(); } });
 }
 Power.on({ pause() {}, resume() { if (S.sec || S.rd) secKick(); } });
 
