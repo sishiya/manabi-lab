@@ -1,0 +1,16 @@
+{
+  "file": "_dev/promo/out/illusions-trivia3-short.mp4",
+  "thumbnail": "_dev/promo/thumbs/illusions-trivia3.jpg",
+  "privacy": "private",
+  "publishAt": "2026-12-02T21:00:00+09:00",
+  "captions": { "en": "_dev/promo/out/illusions-trivia3-short.en.srt", "es": "_dev/promo/subs/illusions-trivia3-short.es.srt", "ko": "_dev/promo/subs/illusions-trivia3-short.ko.srt", "pt": "_dev/promo/subs/illusions-trivia3-short.pt.srt", "zh-TW": "_dev/promo/subs/illusions-trivia3-short.zh-TW.srt" },
+  "title": "【うんちく】まん中を見つめて。まわりが消えます #Shorts",
+  "description": "まん中の＋だけを、目を動かさずに見つめてください。まわりのぼんやりした色が、だんだん消えていきます。そのあいだ、絵は1ミリも動いていません。目を動かすと、色は戻ります。\n\n変わらない物を見つづけると、脳がそれを消してしまう「トロクスラー効果」です。1804年にスイスのトロクスラーが気づきました。2006年の実験では、目が勝手に小さくふるえる動き（マイクロサッカード）が減ると消え、増えると戻りました。くわしいしくみ（目か脳か）は、まだ研究中です。画面の大きさや見る距離によって、消えにくい人もいます。\n\nアプリ「錯覚の美術館」に関係する話です。\n\nアプリ: https://sishiya.github.io/manabi-lab/illusions/\n\nしし屋 まなびラボ（ほかのアプリ）: https://sishiya.github.io/manabi-lab/\n\n出どころ: Martinez-Conde, Macknik, Troncoso & Dyar (2006) Microsaccades counteract visual fading during fixation. Neuron 49(2): 297–305\n\n声: VOICEVOX:冥鳴ひまり\nBGM: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#うんちく #雑学 #まなびラボ",
+  "tags": ["錯覚の美術館", "錯視", "トロクスラー効果", "錯覚", "うんちく", "雑学", "Shorts", "まなびラボ", "しし屋", "Troxler effect", "optical illusion", "did you know"],
+  "localizations": {
+    "en": {
+      "title": "Did you know? Stare at the center — the rest disappears #Shorts",
+      "description": "Look only at the + in the middle and keep your eyes still. The soft colors around it slowly fade away, even though the picture does not change at all. Move your eyes, and they come back. Turn on English subtitles (CC).\n\nThis is the Troxler effect: when something never changes, the brain stops showing it. Ignaz Troxler noticed it in 1804. A 2006 experiment found that the colors faded when the tiny involuntary eye movements called microsaccades became fewer, and came back when they increased. Exactly how it works (eye or brain) is still being studied. Depending on screen size and viewing distance, it may not work for everyone.\n\nRelated to the app \"Museum of Illusions\".\n\nApp (in Japanese for now): https://sishiya.github.io/manabi-lab/illusions/\n\nShishiya Manabi Lab (more apps): https://sishiya.github.io/manabi-lab/?lang=en\n\nSource: Martinez-Conde, Macknik, Troncoso & Dyar (2006) Microsaccades counteract visual fading during fixation. Neuron 49(2): 297–305\n\nVoice: VOICEVOX:Meimei Himari\nMusic: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#DidYouKnow #Science"
+    }
+  }
+}

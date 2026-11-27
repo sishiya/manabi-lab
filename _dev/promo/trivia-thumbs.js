@@ -25,5 +25,6 @@ window.TRIVIA_THUMBS = {
   'air-flow-trivia1':      { t: 24.0, crop: [60, 230, 1000, 820], title: '2時間で\n空気は\n[全部入れかわる？]', line: '2時間後も37%は前の空気' },
   'animal-senses-trivia3': { t: 3.5, crop: [60, 250, 960, 820], title: 'トナカイは\n[紫外線]が\n見える', line: '雪の上でエサが黒く浮かぶ…説' },
   'black-hole-trivia3':    { t: 1.0, crop: [20, 560, 1040, 440], title: '地平線で\n[引きちぎられる]\nのは？', line: '小さいのと大きいの、どっち？' },
+  'illusions-trivia3':     { t: 1.0, crop: [60, 270, 960, 810], title: '＋を\n見つめると\n[色が消える]', line: '絵は1ミリも動いていない' },
   'house-dust-trivia1':    { t: 8.5, crop: [60, 360, 960, 740], title: 'ほこりの\n[8割]は\n人の皮ふ？', line: '確かめた研究が見つからない' },
 };

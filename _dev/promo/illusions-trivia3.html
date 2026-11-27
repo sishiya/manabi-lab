@@ -29,9 +29,9 @@ const BLOBS = [[-D, -D, [222, 178, 190]], [D, -D, [176, 214, 184]], [-D, D, [178
 const PLATE = { x: 40, y: 252, w: 1000, h: 848 };
 const subs = [
   { a: 0.0, b: 3.0, ja: '＋だけを見て。目を動かさないで', en: 'Look only at the +. Don’t move your eyes', noBurn: true },
-  { a: 6.0, b: 12.0, ja: '…まわりの色、消えてきた？\n画面は[1ミリも]変わっていません', en: '…Are the colors fading?\nThe picture hasn’t changed at all' },
+  { a: 6.0, b: 12.0, ja: '…まわりの色、消えてきた？\n絵は[1ミリも]動いていません', en: '…Are the colors fading?\nThe picture hasn’t changed at all' },
   { a: 12.0, b: 16.0, ja: '目が動くと、[戻る]', en: 'Move your eyes, and they come back' },
-  { a: 16.0, b: 20.0, ja: '止まった物は、脳が「もう知ってる」と消してしまう。\n1804年、トロクスラーが気づいた。…＋だけを見て', en: 'The brain drops what never changes.\nTroxler noticed in 1804. …Look at the +', size: 52 },
+  { a: 16.0, b: 20.0, ja: '変わらない物は、[脳が消す]\n…＋だけを見て', en: 'The brain drops what never changes.\nTroxler noticed in 1804. …Look at the +' },
 ];
 const cues = [{ t: 0.05, type: 'pop' }, { t: 12.4, type: 'whoosh' }, { t: 16.0, type: 'ding' }];
 
@@ -59,7 +59,7 @@ function draw(g, t) {
   if (t < 3.0) TK.hook(g, t, 0.0, 3.0, '＋だけを見て', { y: 180, size: 96 });
   if (t >= 16.0) { g.save(); g.globalAlpha = fade(t, 16.0, 20.5, 0.3); PL.label(g, 'トロクスラー効果（1804）', PW / 2, 180, 70); g.restore(); }
   if (t >= 12.0 && t < 16.0) TK.note(g, t, 12.0, 16.0, '消えない人もいます（画面の大きさ・見る距離で変わる）', { size: 30 });
-  if (t >= 16.0) TK.note(g, t, 16.0, 20.0, 'しくみ（目か脳か）は、まだ研究中\n出どころ: Martinez-Conde ほか (2006) Neuron 49(2)', { size: 25, y: 1166 });
+  if (t >= 16.0) TK.note(g, t, 16.0, 20.0, 'しくみ（目か脳か）は、まだ研究中\n出どころ: Martinez-Conde ほか (2006) Neuron 49(2)', { size: 28 });
 }
 
 triviaStart({ out: 'illusions-trivia3', voice: 'auto', dur: DUR, draw, subs, cues, peek: 1.5, progress: false, bgOpts: { grid: false } });
