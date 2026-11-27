@@ -45,7 +45,7 @@
     for (let j = -2; j <= 2; j++) {
       const rnd = O.mulberry(seed + 101 * (j + 3)), runs = O.runSeq(disc, 6000, rnd), st = new Float64Array(runs.length + 1);
       for (let k = 0; k < runs.length; k++) st[k + 1] = st[k] + runs[k] * disc.T;
-      tracks.push({ y: j * disc.d, runs, st, shift: j === 0 ? 0 : rnd() * 40 });
+      tracks.push({ y: j * disc.d, runs, st, shift: j === 0 ? 0 : Math.round(rnd() * 40 / disc.T) * disc.T });   // ずらしは T の倍数（どのトラックのピットの端も同じマスの区切りに乗る）
     }
     const phi = -4 * Math.PI * disc.n * disc.h / lam, er = Math.cos(phi) - 1, ei = Math.sin(phi);
     const R = new Float64Array(N * N), I = new Float64Array(N * N), cov = new Float32Array(N * N);
@@ -90,11 +90,13 @@
     }
     // 鏡（ピットなし）での値で割る
     { const keep = tracks.splice(0); S0 = 1; S0 = self.signal(0, 0); tracks.push(...keep); }
-    // u の所が、まん中のトラックでピットか（本当の 0/1 を作る）
-    const c = tracks[2];
-    self.isPit = u => { const len = c.st[c.st.length - 1], x = ((u % len) + len) % len; let lo = 0, hi = c.runs.length; while (lo < hi) { const m = (lo + hi) >> 1; if (c.st[m + 1] <= x) lo = m + 1; else hi = m; } return (lo & 1) === 1; };
+    // u の所が、j 本となりのトラック（0＝まん中）でピットか
+    self.isPit = (u, j = 0) => { const c = tracks[2 + j], len = c.st[c.st.length - 1], x = (((u + c.shift) % len) + len) % len; let lo = 0, hi = c.runs.length; while (lo < hi) { const m = (lo + hi) >> 1; if (c.st[m + 1] <= x) lo = m + 1; else hi = m; } return (lo & 1) === 1; };
     // 本当の 1: マス k の始まり（k·T）がピットの端かどうか
-    self.trueBit = k => (self.isPit((k - 0.5) * disc.T) !== self.isPit((k + 0.5) * disc.T)) ? 1 : 0;
+    self.trueBit = (k, j = 0) => (self.isPit((k - 0.5) * disc.T, j) !== self.isPit((k + 0.5) * disc.T, j)) ? 1 : 0;
+    // トラックに沿って平均した返る光（横の光の点の受光器は、速い変化をならして測る）。u は光の点の幅より十分はなれた 64 か所
+    self.meanAt = (v, i) => self.signal((i + 0.5) * 9.7 * lam / NA, v);
+    self.MEAN_N = 64;
     // 板の表面での光の広がり（半径 mm）: 板の中の角度 sinθ = NA/n
     const sIn = NA / disc.n; self.footR = self.plate * sIn / Math.sqrt(1 - sIn * sIn);
     return self;
@@ -109,6 +111,13 @@
     return (a + b - c) / (Math.PI * R * R);
   }
 
+  // ほこりがさえぎる割合。光線は行きに r、帰りに −r を通るので、ほこり D と、中心をはさんだ −D を合わせた面積 ÷ 光の面積
+  function dustBlock(R, r, x) {
+    const a = overlap(R, r, x), b = overlap(R, r, -x);
+    const both = overlap(r, r, 2 * x) * (r * r) / (R * R);   // D と −D の重なり（ほこりは光より小さく、重なりは中心の近くなので光の中）
+    return Math.max(0, Math.min(1, a + b - Math.min(both, a, b)));
+  }
+
   // 返る光の並び → 0/1（平均の高さで切り、横切った所をマスにそろえる）
   function slice(samples, T) { // samples: [[u, s], ...]（u が増える順）
     let m = 0; for (const q of samples) m += q[1]; m /= samples.length;
@@ -120,6 +129,6 @@
     return { level: m, ones };
   }
 
-  const api = { make, overlap, slice, fft2, PLATE };
+  const api = { make, overlap, dustBlock, slice, fft2, PLATE };
   if (typeof module !== 'undefined') module.exports = api; else root.Readout = api;
 })(typeof window !== 'undefined' ? window : globalThis);

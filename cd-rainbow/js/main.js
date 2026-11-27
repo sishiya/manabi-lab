@@ -15,7 +15,7 @@ const S = {
   aim: [0, 0, 0], fov: FOV_MAX,
   probe: [-3.75, -40, 0],   // 調べている点（mm）
   sec: false, secNm: 520, secSinI: 0, secEye: null, secPlay: true, secStep: 0,
-  rd: false, rdStep: 0, rdPlay: true, rdOff: 0, rdDust: 0.25,   // 読み取り機（rdOff: トラックからのずれ µm、rdDust: ほこりの位置 mm）
+  rd: false, rdStep: 0, rdPlay: true, rdOff: 0, rdDust: 0.25, rdServo: false,   // 読み取り機（rdOff: トラックからのずれ µm、rdDust: ほこりの位置 mm）
   bright: 30, expo: 1.0, env: 0.03,
 };
 let ok = false;
@@ -79,7 +79,7 @@ function updateResult() {
     parts.push(Math.abs(b.m) + '次 ' + Math.round(b.nm0) + (b.nm1 - b.nm0 > 2 ? '–' + Math.round(b.nm1) : '') + ' nm（' + colorName((b.nm0 + b.nm1) / 2) + '）');
     for (let nm = Math.floor(b.nm0); nm <= b.nm1; nm++) { const c = O.cmf(nm), s = light.spec(nm) * O.orders(disc, nm).eta[Math.min(3, Math.abs(b.m))]; X += c[0] * s; Y += c[1] * s; Z += c[2] * s; }
   }
-  if (!parts.length) { t.textContent = 'この点からは回折の光が目に来ない（暗い）・' + ang; sw.style.background = '#000'; return; }
+  if (!parts.length) { t.textContent = 'この点からは、決まった向きの回折の光は目に来ない（うすいもやだけ）・' + ang; sw.style.background = '#000'; return; }
   const k = Y > 0 ? 1 / Y : 0, rgb = O.xyz2rgb(X * k, Y * k, Z * k), mn = Math.min(...rgb), mx = Math.max(...rgb.map(v => v - Math.min(0, mn)));
   const c = rgb.map(v => Math.round(255 * Math.pow(Math.max(0, (v - Math.min(0, mn)) / mx), 1 / 2.2)));
   sw.style.background = `rgb(${c})`;
@@ -189,7 +189,7 @@ function secFrame(now) {
   secRaf = 0; if (!S.sec && !S.rd) return;
   const dt = Math.min(0.05, (now - (secLast || now)) / 1000);
   if (S.rd) { // 読み取り機（②は動かないので、さわったときだけ描く）
-    const live = S.rdPlay && S.rdStep !== 1;
+    const live = (S.rdPlay || Reader.busy(S)) && S.rdStep !== 1;   // ⑤の計算中は止めていても進める
     const dtR = Math.min(0.25, (now - (secLast || now)) / 1000); // 描くのがおそい端末でも、進む速さは同じに
     if (live) { rdT += dtR; Reader.advance(S, dtR); }
     secLast = now;
@@ -232,12 +232,13 @@ $('secClose').onclick = () => setSec(false);
 $('secPlay').onclick = () => { S.secPlay = !S.secPlay; $('secPlay').textContent = S.secPlay ? '止める' : 'うごかす'; secKick(); };
 $('secNm').oninput = e => { sweep = false; S.secNm = +e.target.value; $('secNmText').textContent = S.secNm + ' nm'; secKick(); };
 
-// ---------- 読み取り機（4段。計算は readout.js、絵は reader.js） ----------
+// ---------- 読み取り機（5段。計算は readout.js、絵は reader.js） ----------
 function rdStep(i) {
-  S.rdStep = Math.max(0, Math.min(3, i));
+  const last = Reader.STEPS.length - 1;
+  S.rdStep = Math.max(0, Math.min(last, i));
   $('secCap').textContent = Reader.STEPS[S.rdStep].c;
-  $('secPrev').disabled = S.rdStep === 0; $('secNext').disabled = S.rdStep === 3;
-  $('rdBack').hidden = S.rdStep < 2;
+  $('secPrev').disabled = S.rdStep === 0; $('secNext').disabled = S.rdStep === last;
+  $('rdBack').hidden = S.rdStep < 2; $('rdServo').hidden = S.rdStep !== 4;
   secKick();
 }
 function setRd(on) {
@@ -250,6 +251,7 @@ $('rdBtn').onclick = () => setRd(!S.rd);
 $('rdClose').onclick = () => setRd(false);
 $('rdPlay').onclick = () => { S.rdPlay = !S.rdPlay; $('rdPlay').textContent = S.rdPlay ? '止める' : 'うごかす'; secKick(); };
 $('rdBack').onclick = () => { S.rdOff = 0; secKick(); };
+$('rdServo').onclick = () => { S.rdServo = !S.rdServo; $('rdServo').classList.toggle('on', S.rdServo); $('rdServo').textContent = S.rdServo ? '追いかけ中（押すと止める）' : '追いかける'; secKick(); };
 $('rdView').onclick = () => { Reader.resetCam(S); secKick(); };
 { // 読み取り機: 左ドラッグ＝まわす、右・中ドラッグ／Shift＝動かす、ホイール・2本指＝拡大縮小、ほこり・光の点はつかんで動かす、ダブルクリック＝向きをもどす
   const ptrs = new Map(); let mode = null, pinch = 0;

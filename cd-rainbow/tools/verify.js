@@ -44,7 +44,15 @@ ok('等色関数 ȳ(555)≈1', near(O.cmf(555)[1], 1.0, 0.03), O.cmf(555)[1].toF
   const cd = O.DISCS.cd, r = R.make(cd), smp = []; for (let u = 0; u < 300 * cd.T; u += cd.T / 4) smp.push([u, r.signal(u, 0)]);
   const sl = R.slice(smp, cd.T); let err = 0; for (let k = 8; k < 292; k++) if (r.trueBit(k) !== (sl.ones.has(k) ? 1 : 0)) err++;
   ok('CD トラックの上では読みちがいなし', err === 0, `${err} か所`);
+  { const sm2 = []; for (let u = 0; u < 300 * cd.T; u += cd.T / 4) sm2.push([u, r.signal(u, cd.d)]);
+    const s2 = R.slice(sm2, cd.T); let e2 = 0; for (let k = 8; k < 292; k++) if (r.trueBit(k, 1) !== (s2.ones.has(k) ? 1 : 0)) e2++;
+    ok('CD となりのトラックの上では、そのトラックを読みちがいなく読む', e2 === 0, `${e2} か所`); }
   ok('CD 板の表面での光の幅 約0.73 mm', near(2 * r.footR, 0.73, 0.01), (2 * r.footR).toFixed(3));
+  { const Mv = v => { let t = 0; for (let i = 0; i < r.MEAN_N; i++) t += r.meanAt(v, i); return t / r.MEAN_N; }, TE = v => Mv(v + cd.d / 4) - Mv(v - cd.d / 4);
+    const t0 = TE(0), t1 = TE(cd.d / 4), t3 = TE(0.75 * cd.d);
+    ok('3ビーム: トラックの上でずれの信号が 0、ずれると向きどおりの符号', Math.abs(t0) < 0.02 * Math.abs(t1) * 10 && t1 > 0.1 && t3 < -0.1, `${t0.toFixed(3)} / ${t1.toFixed(3)} / ${t3.toFixed(3)}`); }
+  ok('ほこり: 真ん中なら f（2回数えない）', near(R.dustBlock(1, 0.1, 0), 0.01, 1e-9));
+  ok('ほこり: 中心から離れれば 2f', near(R.dustBlock(1, 0.1, 0.5), 0.02, 1e-9));
   ok('円の重なり: 中心で小さい円が全部入る・離れると0', near(R.overlap(1, 0.1, 0), 0.01, 1e-12) && R.overlap(1, 0.1, 1.2) === 0 && near(R.overlap(1, 1, 0), 1, 1e-12));
 }
 console.log(ng ? `NG ${ng} 件` : 'すべて OK');
