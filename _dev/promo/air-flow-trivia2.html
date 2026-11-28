@@ -24,13 +24,13 @@ const V = 23, G = 2 * 0.003 * 3.6, Q = 11.7, C0 = 420;   // G: m³/h
 const co2 = h => C0 + G / Q * 1e6 * (1 - Math.exp(-Q * h / V));
 const subs = [
   { a: 0.0, b: 1.6, ja: 'ドアを閉めて寝たら？', en: 'What if you sleep with the door shut?', noBurn: true },
-  { a: 1.6, b: 3.5, ja: '6畳の寝室。2人で、ドアを閉めて寝る', en: 'A small bedroom. Two people, door closed' },
-  { a: 3.5, b: 9.0, ja: '眠っている人も、息で二酸化炭素を出す。\n1人 1時間に約[10リットル]', en: 'Even asleep, we breathe out CO₂ —\nabout 10 litres an hour each' },
-  { a: 9.0, b: 14.0, ja: '入れかえるのは、24時間換気の\n[1時間に0.5回]だけ、とすると…', en: 'If the only fresh air is 24-hour ventilation\nat half a room per hour…' },
+  { a: 1.6, b: 3.5, ja: '6畳の寝室。2人で\nドアを閉めて寝る', en: 'A small bedroom. Two people, door closed' },
+  { a: 3.5, b: 9.0, ja: '寝ていても、息で二酸化炭素\n1人1時間に約[10リットル]', en: 'Even asleep, we breathe out CO₂ —\nabout 10 litres an hour each' },
+  { a: 9.0, b: 14.0, ja: '入れかえは24時間換気の\n[1時間に0.5回]だけなら…', en: 'If the only fresh air is 24-hour ventilation\nat half a room per hour…' },
   { a: 14.0, b: 19.0, ja: '1時間ほどで[1000ppm]\n（ビルの空気の基準）をこえ', en: 'Within about an hour it passes 1,000 ppm\n(the standard for office buildings)' },
   { a: 19.0, b: 24.0, ja: '朝には、約[2200ppm]', en: 'and by morning it’s about 2,200 ppm' },
-  { a: 24.0, b: 30.0, ja: '[毒になる濃さではない]。でも\n「朝、部屋がむっとする」の正体のひとつ', en: 'Not a toxic level. But it’s one reason\nthe room feels stuffy in the morning' },
-  { a: 30.0, b: 35.0, ja: 'ちなみに、この動画の35秒で\nあなたも約[0.1リットル]出しました', en: 'By the way, in these 35 seconds\nyou breathed out about 0.1 litres too' },
+  { a: 24.0, b: 30.0, ja: '[毒になる濃さではない]。でも\n朝の「むっ」の正体のひとつ', yomi: '毒になる濃さではない。でも、朝のむっとする空気の、正体のひとつ', en: 'Not a toxic level. But it’s one reason\nthe room feels stuffy in the morning' },
+  { a: 30.0, b: 35.0, ja: '35秒で、あなたも約\n[0.1リットル]出しました', en: 'By the way, in these 35 seconds\nyou breathed out about 0.1 litres too' },
 ];
 const cues = [
   { t: 0.05, type: 'pop' }, { t: 3.5, type: 'whoosh' }, { t: 9.0, type: 'pop' }, { t: 14.0, type: 'rise' },
@@ -96,7 +96,7 @@ function room(g, t, C, open) {
   PL.leader(g, RX1 + WALL / 2, d0 - 6, RX1 - 30, RY0 - 46); PL.label(g, open > 0.5 ? 'ドア（あけた）' : 'ドア（閉めた）', RX1 - 30, RY0 - 62, 40, { align: 'right', color: '#7a5634' });
 }
 function meter(g, C) {
-  const x0 = 130, x1 = 950, y = 870, hh = 26, X = c => lerp(x0, x1, clamp(c / 2500, 0, 1));
+  const x0 = 130, x1 = 860, y = 870, hh = 26, X = c => lerp(x0, x1, clamp(c / 2500, 0, 1));
   const tube = PL.rect(x0, y - hh, x1 - x0, hh * 2), fill = PL.rect(x0, y - hh, Math.max(4, X(C) - x0), hh * 2);
   PL.tint(g, tube, PL.T.sand, 0.25);
   PL.tint(g, fill, C > 1000 ? PL.T.rust : PL.T.sky, 0.85); PL.hatch(g, fill, { angle: 0.9, gap: 11, w: 2, cx: x0, cy: y });
@@ -152,7 +152,7 @@ function draw(g, t) {
     PL.ink(g, gg => { for (let j = 0; j < 4; j++) { const p = (t * 0.6 + j / 4) % 1, cx = lerp(440, 700, p), cy = 800 - Math.sin(p * Math.PI) * 120 - p * 150, r = 8 + p * 10; gg.moveTo(cx + r, cy); gg.arc(cx, cy, r, 0, 4.4); } }, 3.5, CO);
     cylinder(g, L);
     g.restore();
-    TK.note(g, t, 30, 35, '出どころ: Persily & de Jonge (2017) Indoor Air 27:868・建築物衛生法の基準・滋賀県', { size: 28 });
+    TK.note(g, t, 30, 35, '出どころ: Persily & de Jonge (2017) Indoor Air\n建築物衛生法の基準・滋賀県', { size: 26 });
     return;
   }
   const h = hours(t);
@@ -164,7 +164,7 @@ function draw(g, t) {
   if (t < 1.6) TK.hook(g, t, 0, 1.6, 'ドアを閉めて\n寝たら？', { y: PL.SUBY, size: 110 });   // 絵と重ねないよう、字幕の帯の所に
   if (t >= 3.5 && t < 9.0) { g.save(); g.globalAlpha *= fade(t, 3.5, 9, 0.3); PL.label(g, '1人 1時間に 約[10 L]', 130, 1090, 54, { align: 'left' }); g.restore(); }
   if (t >= 9.0 && t < 14.0) { g.save(); g.globalAlpha *= fade(t, 9, 14, 0.3); PL.label(g, '換気 1時間に [0.5回]', 130, 1090, 54, { align: 'left', color: AIR }); g.restore(); }
-  if (t >= 3.5 && t < 24) TK.note(g, t, 3.5, 24, 'モデルの値: 6畳・2人・24時間換気がきちんと働く・ドアのすき間なし', { size: 30 });
+  if (t >= 3.5 && t < 24) TK.note(g, t, 3.5, 24, 'モデルの値: 6畳・2人・ドアのすき間なし\n24時間換気がきちんと働く', { size: 30 });
   if (t >= 24) TK.note(g, t, 24, 30, 'ドアをあけたあとの下がり方は、計算ではなく飾りです', { size: 30 });
 }
 

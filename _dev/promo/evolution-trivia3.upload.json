@@ -1,0 +1,16 @@
+{
+  "file": "_dev/promo/out/evolution-trivia3-short.mp4",
+  "thumbnail": "_dev/promo/thumbs/evolution-trivia3.jpg",
+  "privacy": "private",
+  "publishAt": "2026-12-04T21:00:00+09:00",
+  "captions": { "en": "_dev/promo/out/evolution-trivia3-short.en.srt", "es": "_dev/promo/subs/evolution-trivia3-short.es.srt", "ko": "_dev/promo/subs/evolution-trivia3-short.ko.srt", "pt": "_dev/promo/subs/evolution-trivia3-short.pt.srt", "zh-TW": "_dev/promo/subs/evolution-trivia3-short.zh-TW.srt" },
+  "title": "【うんちく】「恐竜の時代に草はなかった」はまちがい #Shorts",
+  "description": "恐竜の絵には、ふつう草が生えていません。はっきりした草の化石は、恐竜がいなくなって約1000万年あとのものしか知られていなかったからです。\n\nところがインドで、恐竜の時代の終わりごろの恐竜のふんの化石から、草の細胞にしかできない形の小さなガラスの粒（プラントオパール）が見つかりました。それも5種類の草のものでした。恐竜は草を食べていたのです。\n\nただし、草原はまだなく、草は食べたもののほんの一部でした（歯は草をすりつぶす形ではありません）。「草原を走る恐竜」ではありません。絵は形のイメージです。\n\nアプリ「ヒトへの46億年」に関係する話です。\n\nアプリ: https://sishiya.github.io/manabi-lab/evolution/\n\nしし屋 まなびラボ（ほかのアプリ）: https://sishiya.github.io/manabi-lab/\n\n出どころ: Prasad, Strömberg, Alimohammadian & Sahni (2005) Dinosaur coprolites and the early evolution of grasses and grazers. Science 310: 1177–1180\n\n声: VOICEVOX:冥鳴ひまり\nBGM: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#うんちく #雑学 #まなびラボ",
+  "tags": ["ヒトへの46億年", "恐竜", "草", "化石", "プラントオパール", "白亜紀", "うんちく", "雑学", "Shorts", "まなびラボ", "しし屋", "dinosaurs", "grass", "did you know"],
+  "localizations": {
+    "en": {
+      "title": "Did you know? Some dinosaurs ate grass #Shorts",
+      "description": "Dinosaur pictures usually show no grass. That is because the oldest clear grass fossils known were from about 10 million years after the dinosaurs.\n\nThen in India, fossil dinosaur dung from the very end of the dinosaur age turned out to contain tiny glassy grains (phytoliths) with shapes that only grass cells make — from five kinds of grass. Dinosaurs ate grass. Turn on English subtitles (CC).\n\nThere were no grasslands yet, and grass was only a small part of what they ate (their teeth were not shaped for grinding grass). So no \"dinosaurs running across grasslands\". The drawings only show the general shapes.\n\nRelated to the app \"4.6 Billion Years to Us\".\n\nApp (switch to English with the EN button): https://sishiya.github.io/manabi-lab/evolution/\n\nShishiya Manabi Lab (more apps): https://sishiya.github.io/manabi-lab/?lang=en\n\nSource: Prasad, Strömberg, Alimohammadian & Sahni (2005) Dinosaur coprolites and the early evolution of grasses and grazers. Science 310: 1177–1180\n\nVoice: VOICEVOX:Meimei Himari\nMusic: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#DidYouKnow #Science"
+    }
+  }
+}

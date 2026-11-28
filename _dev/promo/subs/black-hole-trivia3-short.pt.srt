@@ -18,10 +18,10 @@ No centro da Via Láctea: só 1/10.000 g.
 Você cruza o horizonte sem perceber
 
 5
-00:00:18,700 --> 00:00:23,740
+00:00:18,700 --> 00:00:23,700
 Quanto maior, mais longe fica o horizonte
 e menor a diferença de puxão
 
 6
-00:00:23,740 --> 00:00:26,080
+00:00:23,700 --> 00:00:26,220
 Mas de nenhum dos dois se volta jamais

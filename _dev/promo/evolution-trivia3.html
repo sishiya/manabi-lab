@@ -22,10 +22,10 @@
 const DUR = 25;
 const subs = [
   { a: 0.0, b: 2.0, ja: '恐竜の絵に、草が生えていない。あれ、じつはまちがい。', en: 'Dinosaur pictures never show grass. That’s actually wrong.', noBurn: true },
-  { a: 2.0, b: 7.0, ja: 'はっきりした草の化石は、恐竜が\nいなくなって[1000万年あと]のものだけ。', en: 'The oldest clear grass fossils known were from\n10 million years after the dinosaurs.' },
-  { a: 7.0, b: 14.0, ja: 'ところがインドで、恐竜の時代の\n終わりごろの[恐竜のふん]の化石から…', en: 'Then in India, from fossil dinosaur dung\nfrom the very end of the dinosaur age…' },
-  { a: 14.0, b: 19.0, ja: '草の細胞にしかできない形の、[ガラスの小さな粒]が\n出てきた。それも[5種類]の草。', en: 'came tiny glassy grains with shapes only grass cells make,\nfrom five kinds of grass.' },
-  { a: 19.0, b: 25.0, ja: '恐竜は、[草を食べていた]。\n博物館のジオラマにも、草を足さないと。', en: 'Dinosaurs ate grass.\nMuseum dioramas need some grass, too.' },
+  { a: 2.0, b: 7.0, ja: 'はっきりした草の化石は\n恐竜がいなくなって\n[1000万年あと]のものだけ', en: 'The oldest clear grass fossils known were from\n10 million years after the dinosaurs.' },
+  { a: 7.0, b: 14.0, ja: 'ところがインドで\n恐竜の時代の終わりごろの\n[恐竜のふん]の化石から…', en: 'Then in India, from fossil dinosaur dung\nfrom the very end of the dinosaur age…' },
+  { a: 14.0, b: 19.0, ja: '[ガラスの小さな粒]が出てきた\n草にしかない形で、[5種類]', en: 'came tiny glassy grains with shapes only grass cells make,\nfrom five kinds of grass.' },
+  { a: 19.0, b: 25.0, ja: '恐竜は、[草を食べていた]\nジオラマにも草を足さないと', en: 'Dinosaurs ate grass.\nMuseum dioramas need some grass, too.' },
 ];
 const cues = [
   { t: 0.05, type: 'pop' }, { t: 0.7, type: 'buzz' }, { t: 2.0, type: 'whoosh' }, { t: 3.6, type: 'pop' }, { t: 5.0, type: 'pop' },
@@ -236,7 +236,7 @@ function draw(g, t) {
     });
     TK.note(g, t, 21.4, 23.2, '草原はまだない。草は食べたもののほんの一部\n（歯は草をすりつぶす形ではない）', { size: 30, y: 1150 });
   }
-  if (t >= 23.2) TK.note(g, t, 23.2, 25.0, '出どころ: Prasad ほか (2005) Science 310, 1177–1180\n絵は形のイメージ', { size: 30, y: 1150 });
+  if (t >= 23.2) TK.note(g, t, 23.2, 25.0, '出どころ: Prasad ほか (2005)\nScience 310, 1177–1180・絵は形のイメージ', { size: 30, y: 1150 });
 }
 
 triviaStart({ out: 'evolution-trivia3', voice: 'auto', dur: DUR, draw, subs, cues, peek: 1.5 });

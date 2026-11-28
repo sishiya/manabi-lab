@@ -1,0 +1,16 @@
+{
+  "file": "_dev/promo/out/metamorphosis-trivia2-short.mp4",
+  "thumbnail": "_dev/promo/thumbs/metamorphosis-trivia2.jpg",
+  "privacy": "private",
+  "publishAt": "2026-12-03T21:00:00+09:00",
+  "captions": { "en": "_dev/promo/out/metamorphosis-trivia2-short.en.srt", "es": "_dev/promo/subs/metamorphosis-trivia2-short.es.srt", "ko": "_dev/promo/subs/metamorphosis-trivia2-short.ko.srt", "pt": "_dev/promo/subs/metamorphosis-trivia2-short.pt.srt", "zh-TW": "_dev/promo/subs/metamorphosis-trivia2-short.zh-TW.srt" },
+  "title": "【うんちく】さなぎの中は「ぜんぶドロドロ」じゃない #Shorts",
+  "description": "「さなぎの中はドロドロのスープ」とよく言われますが、半分はまちがいです。たしかにイモムシの筋肉の多くはこわれて、新しい体の材料になります。でも、筋肉を動かす神経の細胞は、ほとんどが生き残ります。そして、つなぐ先をイモムシの筋肉からガの筋肉へ切りかえます。翅や脚は、小さな芽から新しく作ります。\n\nさらに、ガになったあと（羽化のあと）、お腹の神経の約半分が、予定どおりに消えます。羽化のころの仕事を終えた神経だと考えられています。合図はホルモンが下がることです。スープではなく、順番どおりの工事です。\n\nタバコスズメガ（ガの一種）での研究です。絵は模式図で、点の数は模式、日にちは論文の要旨からの目安です。\n\nアプリ「さなぎの中で」に関係する話です。\n\nアプリ: https://sishiya.github.io/manabi-lab/metamorphosis/\n\nしし屋 まなびラボ（ほかのアプリ）: https://sishiya.github.io/manabi-lab/\n\n出どころ: Truman & Schwartz (1984) Steroid regulation of neuronal death in the moth nervous system. J Neurosci 4(1): 274–280／Levine & Truman (1985) J Neurosci（運動ニューロンが生き残ってつなぎ直す）\n\n声: VOICEVOX:冥鳴ひまり\nBGM: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#うんちく #雑学 #まなびラボ",
+  "tags": ["さなぎの中で", "タバコスズメガ", "さなぎ", "変態", "神経", "うんちく", "雑学", "Shorts", "まなびラボ", "しし屋", "pupa", "metamorphosis", "neurons", "did you know"],
+  "localizations": {
+    "en": {
+      "title": "Did you know? A pupa is not just soup #Shorts",
+      "description": "People often say the inside of a pupa is just soup. That is only half right. Most of the caterpillar's muscles do break down and become material for the new body. But most of the nerve cells that move the body survive, and they rewire — from caterpillar muscles to moth muscles. Wings and legs grow new from tiny buds. Turn on English subtitles (CC).\n\nThen, after the moth emerges, about half of the neurons in its belly are removed on schedule. They are thought to be neurons whose job around emergence is done; the signal is a drop in a hormone. Not soup — construction, in order.\n\nThese studies are on the tobacco hornworm moth. The drawings are simplified illustrations; the number of dots is schematic and the days are rough values from the paper's abstract.\n\nRelated to the app \"Inside the Pupa\".\n\nApp (switch to English with the EN button): https://sishiya.github.io/manabi-lab/metamorphosis/\n\nShishiya Manabi Lab (more apps): https://sishiya.github.io/manabi-lab/?lang=en\n\nSources: Truman & Schwartz (1984) Steroid regulation of neuronal death in the moth nervous system. J Neurosci 4(1): 274–280; Levine & Truman (1985) J Neurosci (motor neurons survive and rewire).\n\nVoice: VOICEVOX:Meimei Himari\nMusic: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#DidYouKnow #Science"
+    }
+  }
+}

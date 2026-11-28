@@ -1,0 +1,16 @@
+{
+  "file": "_dev/promo/out/air-flow-trivia2-short.mp4",
+  "thumbnail": "_dev/promo/thumbs/air-flow-trivia2.jpg",
+  "privacy": "private",
+  "publishAt": "2026-12-05T21:00:00+09:00",
+  "captions": { "en": "_dev/promo/out/air-flow-trivia2-short.en.srt", "es": "_dev/promo/subs/air-flow-trivia2-short.es.srt", "ko": "_dev/promo/subs/air-flow-trivia2-short.ko.srt", "pt": "_dev/promo/subs/air-flow-trivia2-short.pt.srt", "zh-TW": "_dev/promo/subs/air-flow-trivia2-short.zh-TW.srt" },
+  "title": "【うんちく】寝ているあいだ、寝室の CO₂ はどこまで上がる？ #Shorts",
+  "description": "6畳の寝室に2人で、ドアを閉めて寝たらどうなるか、計算してみました。眠っていても人は息で二酸化炭素（CO₂）を出し、1人1時間に約10リットルになります。空気の入れかえが24時間換気の「1時間に0.5回」だけだとすると、1時間ほどでビルの空気の基準の1000ppmをこえ、朝には約2200ppmになります。\n\n毒になる濃さではありません。でも、朝の部屋が「むっ」とする原因のひとつです。\n\n数字は「6畳・2人・24時間換気がきちんと働く・ドアのすき間なし」というモデルの計算です。眠っているときの息の量は人によってちがうので「約」です。ドアをあけたあとの下がり方は、計算ではなく飾りです。\n\nアプリ「空気の流れの見える部屋」に関係する話です。\n\nアプリ: https://sishiya.github.io/manabi-lab/air-flow/\n\nしし屋 まなびラボ（ほかのアプリ）: https://sishiya.github.io/manabi-lab/\n\n出どころ: Persily & de Jonge (2017) Carbon dioxide generation rates for building occupants. Indoor Air 27: 868–879／建築物衛生法の CO₂ の基準（1000ppm）／滋賀県（24時間換気 0.5回/時）\n\n声: VOICEVOX:冥鳴ひまり\nBGM: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#うんちく #雑学 #まなびラボ",
+  "tags": ["空気の流れの見える部屋", "二酸化炭素", "CO2", "寝室", "24時間換気", "換気", "うんちく", "雑学", "Shorts", "まなびラボ", "しし屋", "ventilation", "bedroom CO2", "did you know"],
+  "localizations": {
+    "en": {
+      "title": "Did you know? What happens to your bedroom air while you sleep #Shorts",
+      "description": "We calculated what happens when two people sleep in a small bedroom (about 10 m²) with the door shut. Even asleep, people breathe out carbon dioxide (CO₂) — about 10 litres an hour each. If the only fresh air is a 24-hour ventilation system at half a room per hour, the CO₂ passes 1,000 ppm (Japan's standard for office buildings) within about an hour, and reaches about 2,200 ppm by morning. Turn on English subtitles (CC).\n\nThat is not a toxic level. But it is one reason a bedroom feels stuffy in the morning.\n\nThe numbers come from a simple model: a 6-tatami room, two people, ventilation working as designed, no gap under the door. How much CO₂ a sleeping person breathes out varies, so the values are approximate. The drop after the door opens is only decoration, not calculated.\n\nRelated to the app \"Seeing Airflow at Home\".\n\nApp (switch to English with the EN button): https://sishiya.github.io/manabi-lab/air-flow/\n\nShishiya Manabi Lab (more apps): https://sishiya.github.io/manabi-lab/?lang=en\n\nSources: Persily & de Jonge (2017) Carbon dioxide generation rates for building occupants. Indoor Air 27: 868–879; Japan's Building Sanitation Act CO₂ standard (1,000 ppm); Shiga Prefecture (24-hour ventilation, 0.5 per hour).\n\nVoice: VOICEVOX:Meimei Himari\nMusic: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#DidYouKnow #Science"
+    }
+  }
+}

@@ -18,10 +18,10 @@ En el centro de la Vía Láctea: solo 1/10.000 g.
 Cruzas el horizonte sin notarlo
 
 5
-00:00:18,700 --> 00:00:23,740
+00:00:18,700 --> 00:00:23,700
 Cuanto más grande, más lejos está el horizonte
 y menor es la diferencia de tirón
 
 6
-00:00:23,740 --> 00:00:26,080
+00:00:23,700 --> 00:00:26,220
 Pero de ninguno de los dos se vuelve jamás

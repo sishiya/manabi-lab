@@ -23,14 +23,14 @@
 const DUR = 35;
 const subs = [
   { a: 0.0, b: 4.0, ja: 'さなぎの中はドロドロのスープ。…[半分ウソ]', en: 'A pupa is just soup inside. …Half wrong.', noBurn: true },
-  { a: 4.0, b: 8.0, ja: 'たしかに、イモムシの筋肉の多くは', en: 'True, most caterpillar muscles' },
+  { a: 4.0, b: 8.0, ja: 'たしかに、イモムシの\n筋肉の多くは', en: 'True, most caterpillar muscles' },
   { a: 8.0, b: 12.0, ja: 'こわれて、[材料]になる', en: 'break down into raw material' },
-  { a: 12.0, b: 16.0, ja: 'でも、体を動かす神経の細胞は\n[ほとんどが]生き残る', en: 'But most of the nerve cells that move the body survive' },
-  { a: 16.0, b: 20.0, ja: 'つなぐ先を、イモムシの筋肉から\n[ガの筋肉]へ切りかえる', en: 'They rewire — from caterpillar muscles\nto moth muscles' },
+  { a: 12.0, b: 16.0, ja: 'でも、筋肉を動かす神経は\n[ほとんど]生き残る', en: 'But most of the nerve cells that move the body survive' },
+  { a: 16.0, b: 20.0, ja: 'つなぐ先を\n[ガの筋肉]へ切りかえる', en: 'They rewire — from caterpillar muscles\nto moth muscles' },
   { a: 20.0, b: 24.0, ja: '翅や脚は、小さな芽から\n[新しく]作る', en: 'Wings and legs grow new\nfrom tiny buds' },
-  { a: 24.0, b: 28.0, ja: 'そしてガになったあと。お腹の神経の\n[約半分]が、予定どおりに消える', en: 'Then, after the moth emerges,\nabout half the belly neurons are removed on schedule' },
-  { a: 28.0, b: 32.0, ja: '羽化のころの仕事を終えた神経\n（と考えられている）', en: 'Neurons whose emergence-time job is done\n(so it is thought)' },
-  { a: 32.0, b: 35.0, ja: 'スープじゃなくて、[順番どおりの工事]', en: 'Not soup — construction, in order' },
+  { a: 24.0, b: 28.0, ja: '羽化のあと、お腹の神経の\n[約半分]が予定どおりに消える', en: 'Then, after the moth emerges,\nabout half the belly neurons are removed on schedule' },
+  { a: 28.0, b: 32.0, ja: '羽化の仕事を終えた神経\n（と考えられている）', en: 'Neurons whose emergence-time job is done\n(so it is thought)' },
+  { a: 32.0, b: 35.0, ja: 'スープじゃなくて\n[順番どおりの工事]', en: 'Not soup — construction, in order' },
 ];
 const cues = [
   { t: 0.05, type: 'pop' }, { t: 1.6, type: 'buzz' }, { t: 2.3, type: 'pop' }, { t: 4.0, type: 'whoosh' },
@@ -425,7 +425,7 @@ function draw(g, t) {
   if (t >= 4.0 && t < 12.0) TK.note(g, t, 4.0, 12.0, '器官ごとの色わけの模式図（細胞1つずつではない）', { size: 32 });
   if (t >= 12.0 && t < 20.0) TK.note(g, t, 12.0, 20.0, 'Levine & Truman (1985) J Neurosci', { size: 32 });
   if (t >= 24.0 && t < 32.0) TK.note(g, t, 24.0, 32.0, '点の数は模式。日にちは要旨からの目安', { size: 32 });
-  if (t >= 32.0) TK.note(g, t, 32.0, 35.0, '出どころ: Truman & Schwartz (1984) J Neurosci 4(1):274–280／Levine & Truman (1985) J Neurosci', { size: 26 });
+  if (t >= 32.0) TK.note(g, t, 32.0, 35.0, '出どころ: Truman & Schwartz (1984)・\nLevine & Truman (1985) J Neurosci', { size: 26 });
 }
 
 triviaStart({ out: 'metamorphosis-trivia2', voice: 'auto', dur: DUR, draw, subs, cues, peek: 1.5 });

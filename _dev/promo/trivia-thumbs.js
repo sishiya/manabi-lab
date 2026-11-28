@@ -26,5 +26,8 @@ window.TRIVIA_THUMBS = {
   'animal-senses-trivia3': { t: 3.5, crop: [60, 250, 960, 820], title: 'トナカイは\n[紫外線]が\n見える', line: '雪の上でエサが黒く浮かぶ…説' },
   'black-hole-trivia3':    { t: 1.0, crop: [20, 560, 1040, 440], title: '地平線で\n[引きちぎられる]\nのは？', line: '小さいのと大きいの、どっち？' },
   'illusions-trivia3':     { t: 1.0, crop: [60, 270, 960, 810], title: '＋を\n見つめると\n[色が消える]', line: '絵は1ミリも動いていない' },
+  'metamorphosis-trivia2': { t: 18.5, crop: [40, 300, 1000, 640], title: 'さなぎの中は\n[ぜんぶ]\nドロドロ？', line: '神経はほとんど生き残る' },
+  'evolution-trivia3':     { t: 22.0, crop: [40, 200, 1000, 820], title: '恐竜の時代に\n[草]は\nなかった？', line: '恐竜のふんの化石から…' },
+  'air-flow-trivia2':      { t: 22.0, crop: [40, 120, 1000, 880], title: 'ドアを閉めて\n寝たら\n[朝は何ppm？]', line: '6畳の寝室に2人' },
   'house-dust-trivia1':    { t: 8.5, crop: [60, 360, 960, 740], title: 'ほこりの\n[8割]は\n人の皮ふ？', line: '確かめた研究が見つからない' },
 };
