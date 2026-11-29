@@ -19,6 +19,8 @@ const click = (w, sel) => { const e = w.document.querySelector(sel); if (e) e.cl
 
 // アプリごとの準備（w = アプリの window）
 const SETUP = {
+  // 月を入れかえたら（土星にして、満ちていく途中）
+  'moon-swap': async w => { await wait(1200); w.document.querySelector('[data-id=saturn]').click(); w.__mosw.set({ s: 0.38 }); },
   // 測ってわかる自分（画面ができたら、いちばん映える場面にする）
   'self-measure': async w => { await wait(1500); },
   // CDの虹色のしくみ（はじめの場面: 円盤の放射状の虹）

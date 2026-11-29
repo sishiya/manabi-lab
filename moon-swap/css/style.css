@@ -1,0 +1,55 @@
+/* 月を入れかえたら */
+:root{--bg:#121a2a;--panel:#17233a;--line:#2a3a56;--ink:#e8f0f4;--muted:#a3b4bf;--acc:#e8d9a8;--warn:#ff9c84;
+  --f-display:'Dela Gothic One','Yu Gothic',sans-serif;--f-body:'Zen Kaku Gothic New','Yu Gothic',system-ui,sans-serif;--f-mono:'IBM Plex Mono',Consolas,monospace;color-scheme:dark}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+#app{max-width:1180px;margin:0 auto;display:flex;flex-direction:column}
+#pin{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;flex-direction:column;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+#top h1{font-family:var(--f-display);font-weight:400;font-size:20px;margin:0;padding:10px 16px 0}
+#stage{position:relative;height:clamp(220px,36vh,560px);margin:0 16px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 16px}
+.num{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;height:72px;overflow:hidden}
+.num .lab{font-size:12px;color:var(--muted)}
+.num b{font-family:var(--f-mono);font-weight:500;font-size:18px;line-height:1.2;white-space:nowrap}
+.num b.warn{color:var(--warn)}
+.num .sub{font-size:11px;color:var(--muted);line-height:1.35}
+#say{margin:0 16px;height:calc(1.5em * 3);overflow:hidden;font-size:14px;line-height:1.5;color:var(--acc)}
+#ctl{display:flex;flex-direction:column;gap:12px;padding:12px 16px 32px}
+.group{display:flex;flex-direction:column;gap:8px}
+.group h2{font-size:14px;font-weight:700;margin:0;color:var(--ink)}
+.group h2 .val{font-weight:400;color:var(--muted);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,.seg button{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+.chips button[aria-pressed=true]{background:var(--acc);color:#1a1a12;border-color:var(--acc);font-weight:700}
+.seg{display:flex;gap:0}
+.seg button{border-radius:0;flex:1}
+.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.seg button.on{background:#2c4466;border-color:#5e7ea8}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+input[type=range]:disabled{opacity:.35}
+.ends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+details{color:var(--muted);font-size:14px;line-height:1.8}
+details summary{cursor:pointer;color:var(--ink)}
+details ul{padding-left:20px;margin:6px 0}
+#about a{color:var(--acc)}
+#about h3{font-size:13px;margin:10px 0 2px;color:var(--ink)}
+@media (max-width:560px){
+  #nums{grid-template-columns:repeat(2,1fr);gap:6px}
+  .num{height:64px;padding:4px 8px}
+  .num .sub{font-size:10.5px}
+  .num b{font-size:16px}
+  #stage{height:clamp(190px,28vh,300px)}
+  #top h1{font-size:18px;padding-top:8px}
+  #say{font-size:13px;height:calc(1.5em * 4)}
+}
+@media (max-height:500px) and (max-width:959px){
+  #pin{position:static}
+}
+@media (min-width:960px){
+  #app{display:grid;grid-template-columns:1fr 340px;align-items:start}
+  #pin{border-bottom:0}
+  #stage{height:58vh}
+  #ctl{padding-top:52px;max-height:100vh;overflow:auto;position:sticky;top:0}
+}

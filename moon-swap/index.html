@@ -1,0 +1,74 @@
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月を入れかえたら</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23121a2a'/><circle cx='32' cy='32' r='16' fill='%23e8d9a8'/><circle cx='38' cy='28' r='16' fill='%23121a2a'/></svg>">
+<script>/* アクセス解析 Google Analytics 4（GitHub Pages で開いたときだけ。ローカル・Artifact では読まない。RULES 8.1） */(function(){if(location.hostname!=='sishiya.github.io')return;var id='G-E2VPYKV2Y9',s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false});})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=IBM+Plex+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+
+<div id="app">
+  <section id="pin">
+    <header id="top"><h1>月を入れかえたら</h1></header>
+    <div id="stage"><canvas id="cv" role="img" aria-label="夜の海辺から見た、入れかえた星"></canvas></div>
+    <div id="nums">
+      <div class="num"><span class="lab">空での大きさ</span><b id="nAng">—</b><span class="sub" id="sAng"></span></div>
+      <div class="num"><span class="lab">満ちたときの明るさ</span><b id="nBri">—</b><span class="sub" id="sBri"></span></div>
+      <div class="num"><span class="lab">満ち欠けのひとめぐり</span><b id="nMon">—</b><span class="sub" id="sMon"></span></div>
+      <div class="num"><span class="lab">潮の満ち干の差</span><b id="nTid">—</b><span class="sub" id="sTid"></span></div>
+    </div>
+    <p id="say" aria-live="polite"></p>
+  </section>
+
+  <section id="ctl">
+    <div class="group">
+      <h2>月のかわりに置く</h2>
+      <div id="pick" class="chips"></div>
+    </div>
+    <div class="group">
+      <h2>満ち欠け <span id="phTxt" class="val"></span></h2>
+      <input id="ph" type="range" min="0" max="1" step="0.005" value="0.5" aria-label="満ち欠け">
+      <div class="ends"><span>新月</span><span>満月</span><span>新月</span></div>
+    </div>
+    <div class="group">
+      <h2>画角</h2>
+      <div id="fov" class="seg">
+        <button data-f="90">広く 90°</button><button data-f="50" class="on">ふつう 50°</button><button data-f="10">望遠 10°</button>
+      </div>
+    </div>
+
+    <details>
+      <summary>どう計算しているか</summary>
+      <ul>
+        <li>相手は、いまの月と同じ <b>38.44 万 km</b> に置き、円い軌道で回るとしています。</li>
+        <li><b>空での大きさ</b>: 半径と距離から角度を出します（月は約 0.5°）。</li>
+        <li><b>明るさ</b>: 満ちたときの反射の強さ（幾何アルベド）× 面積を月とくらべます。満ち欠けはランベルトの球の式（本物の月はもっと急に暗くなります）。土星の環の光は入れていません。満月の夜の地面は約 0.25 ルクスとしました（目安）。</li>
+        <li><b>満ち欠けのひとめぐり</b>: 地球と相手の重さの合計で回る周期（ケプラーの第3法則。いまの月で 27.3 日）を、地球が太陽を回るぶん直したもの（いまの月で 29.5 日）。</li>
+        <li><b>潮</b>: つりあいの潮の満ち干の差 = 3/2 ×（相手の重さ / 地球の重さ）×（地球の半径 / 距離）³ × 地球の半径。地球全体が深い海で、すぐ形が追いつくとした式で、本物の海岸では地形で何倍にもなります。海の深さ（約 4 km）よりずっと小さいときの式なので、100 m をこえたら「式の外」として高さを出しません。相手の周期が短いと海が追いつかないので、100 m 未満でも目安です。太陽による潮（月の潮の約 4 割）は入れていません。</li>
+        <li><b>回る中心</b>: ふたつの重さの中心。地球の中なら相手が地球を回り、相手の中なら地球のほうが相手を回り、どちらの外なら2つが回り合います（二重惑星）。</li>
+        <li><b>砕けるか</b>: 流体のロシュ限界。地球が砕ける距離 = 2.44 × 相手の半径 ×（相手の密度 ÷ 地球の密度）<sup>1/3</sup>。横から見た図の点線の円です。かたい岩はもっと近くまで耐えます。38.44 万 km では、太陽のほかはどの星でも砕けません。</li>
+        <li><b>絵</b>: 星はいつも夜空の同じ所に置いています（本物は、満ち欠けによって見える時刻と方角が変わります）。空の明るさは相手の光だけから出した目安です。広角は近似で、土星の環の傾き（20°）は仮です。</li>
+        <li>計算していないこと: 地球の自転がどう変わるか、海や大気がどう動くか、ほかの惑星の重力、相手の向きや自転。</li>
+      </ul>
+    </details>
+
+    <details id="about">
+      <summary>このアプリについて</summary>
+      <p>学習用に簡単にしています。星の絵は模様を簡単にした図です。</p>
+      <h3>おもな出どころ</h3>
+      <ul>
+        <li>半径・質量・幾何アルベド: <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener">NASA Planetary Fact Sheet</a>（Williams, NSSDCA）</li>
+        <li>土星の環の半径: <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html" target="_blank" rel="noopener">NASA Saturnian Rings Fact Sheet</a></li>
+        <li>つりあいの潮: <a href="https://farside.ph.utexas.edu/teaching/336k/Newton/node112.html" target="_blank" rel="noopener">Fitzpatrick, Newtonian Dynamics（潮）</a></li>
+        <li>ロシュ限界（流体の近似）: Roche 1849（<a href="https://www.astro.umd.edu/~dphamil/ASTR630/handouts/RocheLimit.pdf" target="_blank" rel="noopener">Hamilton の講義資料</a>で確かめた）</li>
+      </ul>
+      <h3>使っているもの</h3>
+      <p>フォント: Google Fonts（SIL Open Font License）</p>
+    </details>
+  </section>
+</div>
+
+<script src="js/bodies.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/main.js"></script>
