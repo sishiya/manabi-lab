@@ -1,0 +1,48 @@
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>測ってわかる自分</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23121c26'/><circle cx='32' cy='32' r='15' fill='none' stroke='%237fd8c4' stroke-width='6'/></svg>">
+<script>/* アクセス解析 Google Analytics 4（GitHub Pages で開いたときだけ。ローカル・Artifact では読まない。RULES 8.1） */(function(){if(location.hostname!=='sishiya.github.io')return;var id='G-E2VPYKV2Y9',s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false});})();</script>
+<script src="../assets/power.js?v=1"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=IBM+Plex+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+
+<div id="app">
+  <header id="top">
+    <h1>測ってわかる自分</h1>
+    <p class="lead">まず予想して、それから測る。<br>予想とのずれが、自分では気づきにくいところ。</p>
+  </header>
+
+  <!-- 一覧 -->
+  <section id="menu"></section>
+
+  <!-- 問題の画面（一覧の代わりに出す） -->
+  <section id="test" hidden>
+    <div class="testbar">
+      <button id="back" class="ghost">← 一覧へ</button>
+      <b id="tname"></b>
+    </div>
+    <div id="stage"></div>
+  </section>
+
+  <details id="about">
+    <summary>このアプリについて</summary>
+    <p><b>診断ではありません。</b>発達の特性・色覚・聴力などを判定するものではなく、医療の判断には使えません。気になることがあれば、専門の場所（眼科・耳鼻科・医療機関）に相談してください。</p>
+    <p>画面の色・スピーカーやイヤホン・ブラウザの遅れ（数十ミリ秒）で結果が変わります。数値は「この機器での目安」です。測る回数も研究より少なくしています。</p>
+    <p>結果はこの端末の中だけで計算し、どこにも送らず、保存もしません（ページを閉じると消えます）。</p>
+    <p>「多くの人では」の目安は、グループの平均です。人による重なりが大きく、目安から外れていても、おかしいということではありません。</p>
+    <h3>おもな出どころ</h3>
+    <ul id="srcs"></ul>
+    <h3>使っているもの</h3>
+    <p>フォント: Google Fonts（SIL Open Font License）。問題の文と絵はこのアプリで作ったものです。</p>
+  </details>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/t-see.js"></script>
+<script src="js/t-hear.js"></script>
+<script src="js/t-body.js"></script>
+<script src="js/t-mem.js"></script>
+<script src="js/t-mind.js"></script>
+<script src="js/main.js"></script>
