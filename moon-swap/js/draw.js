@@ -24,7 +24,10 @@ function drawScene(g, w, h, st) {
   if (sa > 0) for (const [x, y, r, tw] of STARS) { g.globalAlpha = sa * (0.35 + 0.65 * tw); g.fillStyle = '#e8eef8'; g.fillRect(x * w, y * sky, r, r); }
   g.globalAlpha = 1;
   const cx = w * (fov < 20 ? 0.5 : 0.4), cy = hy - ALT * ppd, R = (c.ang / 2) * ppd;
-  if (hy >= h - 2) { drawBody(g, cx, cy, R, b, c, ph, t); return; }   // 水平線が見えない
+  // 光の当たらない側の色: その高さの空の色（空気は星の手前で光る）＋地球の光でほんの少し
+  const sk = mix(top, low, Math.max(0, Math.min(1, cy / Math.max(hy, 1))));
+  st.night = rgb(sk.map(v => Math.min(255, v + 5)));
+  if (hy >= h - 2) { drawBody(g, cx, cy, R, b, c, ph, t, st.night); return; }   // 水平線が見えない
   // 海
   const sea = mix([8, 13, 26], [46, 84, 120], t);
   g.fillStyle = rgb(sea); g.fillRect(0, hy, w, h - hy);
@@ -49,7 +52,7 @@ function drawScene(g, w, h, st) {
   const px = w * 0.16, py = h - h * 0.125; g.fillRect(px - 2.5, py - 20, 5, 14); g.beginPath(); g.arc(px, py - 24, 3.5, 0, 7); g.fill(); g.fillRect(px - 2.5, py - 7, 2, 8); g.fillRect(px + .5, py - 7, 2, 8);
   }
   // 星（入れかえた相手）
-  drawBody(g, cx, cy, R, b, c, ph, t);
+  drawBody(g, cx, cy, R, b, c, ph, t, st.night);
 }
 
 function drawInside(g, w, h) {
@@ -64,14 +67,17 @@ function halo(g, cx, cy, R, a) {
   g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R * 2.2 + 8, 0, 7); g.fill();
 }
 
-function drawBody(g, cx, cy, R, b, c, ph, t) {
+function drawBody(g, cx, cy, R, b, c, ph, t, night = 'rgb(11,14,25)') {
   const L = b.look;
   const tilt = Math.sin(20 / DEG);
-  if (R < 1.5) {   // 点にしか見えない
-    halo(g, cx, cy, 1.5, Math.min(0.8, 0.25 + 0.5 * ph.k));
-    g.fillStyle = L.base; g.globalAlpha = 0.3 + 0.7 * ph.k; g.beginPath(); g.arc(cx, cy, 1.5, 0, 7); g.fill(); g.globalAlpha = 1; return;
+  if (R < 1.5) {   // 点にしか見えない（光る側の広さだけ明るい。新月では見えない）
+    const k = b.star ? 1 : ph.k;
+    if (k < 0.01) return;
+    halo(g, cx, cy, 1.5, Math.min(0.8, 0.6 * k));
+    g.fillStyle = L.base; g.globalAlpha = Math.min(1, 0.15 + k); g.beginPath(); g.arc(cx, cy, 1.5, 0, 7); g.fill(); g.globalAlpha = 1; return;
   }
-  halo(g, cx, cy, R, Math.min(0.5, 0.02 + 0.45 * ph.k * Math.min(1, t * 3 + 0.2)));
+  const hk = b.star ? 1 : ph.k;
+  if (hk > 0.005) halo(g, cx, cy, R, Math.min(0.5, 0.47 * hk * Math.min(1, t * 3 + 0.2)));
   const ring = (back) => {
     if (!b.rings) return;
     g.save(); g.translate(cx, cy); g.rotate(-0.12); g.scale(1, tilt);
@@ -95,7 +101,7 @@ function drawBody(g, cx, cy, R, b, c, ph, t) {
     g.beginPath(); g.arc(cx, cy, R + 1, 0, 7);
     for (let i = 0; i <= n; i++) { const f = -Math.PI / 2 + Math.PI * i / n; const x = cx + s * R * Math.cos(f), y = cy + R * Math.sin(f); i ? g.lineTo(x, y) : g.moveTo(x, y); }
     for (let i = 0; i <= n; i++) { const f = Math.PI / 2 - Math.PI * i / n; g.lineTo(cx + s * R * tx * Math.cos(f), cy + R * Math.sin(f)); }
-    g.closePath(); g.fillStyle = 'rgba(6,9,18,.9)'; g.fill('evenodd');
+    g.closePath(); g.fillStyle = night; g.fill('evenodd');   // 光の当たらない側は模様も見えない（すき間なくぬる）
   }
   g.restore();
   ring(false);
