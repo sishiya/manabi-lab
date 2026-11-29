@@ -44,9 +44,10 @@ if ($Unregister) {
 }
 
 if ($Register) {
-  $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-  $action = New-ScheduledTaskAction -Execute $ps -WorkingDirectory $root `
-    -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`""
+  # powershell.exe を直接呼ぶと -WindowStyle Hidden でも窓が出るので、wscript で health-hidden.vbs から窓なしで回す
+  $ws = Join-Path $env:SystemRoot 'System32\wscript.exe'
+  $action = New-ScheduledTaskAction -Execute $ws -WorkingDirectory $root `
+    -Argument "`"$(Join-Path $PSScriptRoot 'health-hidden.vbs')`""
   $trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 10:00
   $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 1) -DontStopIfGoingOnBatteries -AllowStartIfOnBatteries
   # いまのユーザーで、ログオンしているときだけ（パスワードを保存しない）

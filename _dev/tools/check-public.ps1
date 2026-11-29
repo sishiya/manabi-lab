@@ -13,7 +13,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)   # _dev/tools の2つ上
 Set-Location $root
 
-$textExt = '.html','.htm','.js','.mjs','.css','.md','.txt','.json','.ps1','.pl','.sh','.bat','.cmd','.yml','.yaml','.xml','.musicxml','.svg','.csv','.ini','.cfg','.toml','.srt','.py',''
+$textExt = '.html','.htm','.js','.mjs','.css','.md','.txt','.json','.ps1','.pl','.sh','.bat','.cmd','.vbs','.yml','.yaml','.xml','.musicxml','.svg','.csv','.ini','.cfg','.toml','.srt','.py',''
 $imageExt = '.jpg','.jpeg','.png','.gif','.webp'
 $midiExt = '.mid','.midi'   # 楽譜の MIDI: 中に入っている文字（曲名・トラック名・歌詞など）を取り出して、テキストと同じように調べる
 $badNames ='^\.env', '\.pem$', '\.key$', '\.pfx$', '\.p12$', '^id_(rsa|ed25519|ecdsa)', '^credentials', '\.kdbx$'
@@ -127,7 +127,7 @@ foreach ($f in $files) {
   } elseif ($textExt -notcontains $ext) { [void]$hits.Add("$rel : テキスト以外のファイル（画像なら撮影情報・写り込みを目で確認）"); continue }
   else { $lines = [IO.File]::ReadAllLines($f, [Text.Encoding]::UTF8) }
   # 起動の .bat と、cmd・PowerShell 5.1 が ANSI で読むスクリプトは英語（ASCII）だけ（日本語がまざると次の行がこわれる。2026-10-15 start.bat が動かなかった）
-  if ($rel -match '(^|[\\/])(start\.bat|start\.ps1|serve\.ps1)$' -and ($lines -join "`n") -match '[^\x00-\x7F]') { [void]$hits.Add("$rel : 起動スクリプトに日本語などがまざっている（ASCII だけにする）") }
+  if ($rel -match '(^|[\\/])(start\.bat|start\.ps1|serve\.ps1|[^\\/]+\.vbs)$' -and ($lines -join "`n") -match '[^\x00-\x7F]') { [void]$hits.Add("$rel : 起動スクリプトに日本語などがまざっている（ASCII だけにする）") }
   for ($i = 0; $i -lt $lines.Length; $i++) {
     $line = $lines[$i]
     foreach ($ru in $rules) {
