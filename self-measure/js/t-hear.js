@@ -9,7 +9,7 @@ SM.add({
   id: 'high', group: 'hear', name: '高い音の上限', hint: 'だんだん高くなる音が、どこまで聞こえるか',
   predict: { q: '何 kHz まで聞こえると思う？（人の耳はおよそ 20 kHz まで、と言われます）', opts: [10, 13, 15, 17, 19].map(v => ({ v, label: `${v} kHz くらい` })) },
   judge: (g, v) => SM.diffWord(g, v, ' kHz'),
-  srcs: ['ISO 7029（年齢と聞こえ。8 kHz まで）'],
+  srcs: ['ISO 7029（年齢と聞こえ。8 kHz まで）', 'Wang ほか 2021（9〜20 kHz の聞こえと年代）'],
   async run(ctx) {
     ctx.q('音が1つ鳴ります。聞こえたら「聞こえた」、聞こえなければ「聞こえない」。');
     ctx.note(hearNote + '<br>イヤホンがおすすめ。Bluetooth のイヤホンやスマホのスピーカーは高い音が出ないことがあります。');

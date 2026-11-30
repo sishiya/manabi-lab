@@ -104,7 +104,7 @@ SM.add({
   id: 'eye', group: 'body', name: '利き目', hint: '手で作った輪から、遠くの物をのぞく',
   predict: { q: '利き目はどちらだと思う？', opts: [{ v: 'R', label: '右' }, { v: 'L', label: '左' }, { v: '?', label: 'わからない' }] },
   judge: (g, v) => g === '?' || v === '?' ? null : (g === v ? '予想どおり' : '予想と逆'),
-  srcs: ['Porac & Coren 1976（利き目のまとめ。右が約3分の2）'],
+  srcs: ['Porac & Coren 1976（利き目のまとめ）', 'Bourassa・McManus・Bryden 1996（利き目と利き手のメタ分析）'],
   async run(ctx) {
     ctx.q('<b>1.</b> 両手をのばし、親指と人さし指で小さな三角の窓を作ります。<br><b>2.</b> 両目をあけたまま、窓の中に遠くの物（時計・電気のスイッチなど）を入れます。<br><b>3.</b> 片目ずつ閉じます。<b>物が窓の中に残ったのは、どちらの目をあけていたとき？</b>');
     const a = await ctx.choose([{ v: 'R', label: '右目をあけていたとき' }, { v: 'L', label: '左目をあけていたとき' }, { v: '?', label: 'よくわからない' }]);
@@ -125,7 +125,7 @@ SM.add({
   id: 'hand', group: 'body', name: '利き手・利き足・利き耳', hint: '答える問題。動作ごとに、どちらを使う？',
   predict: { q: '自分は右利き？左利き？', opts: [{ v: 'R', label: '右利き' }, { v: 'L', label: '左利き' }, { v: 'B', label: 'どちらとも言えない' }] },
   judge: (g, v) => g === v ? '予想どおり' : '予想とちがう',
-  srcs: ['Papadatou-Pastou ほか 2020（左利きの割合のメタ分析）'],
+  srcs: ['Papadatou-Pastou ほか 2020（左利きの割合のメタ分析）', 'Packheiser ほか 2020（利き足のメタ分析）'],
   async run(ctx) {
     const items = [
       ['hand', '字を書くのは'], ['hand', 'ボールを投げるのは'], ['hand', 'はさみを持つのは'], ['hand', '歯ブラシを持つのは'],
@@ -148,7 +148,7 @@ SM.add({
     if (eye && eye.value !== '?') parts.push(`目: ${eye.value === 'R' ? '右' : '左'}（利き目の問題）`);
     const mixed = new Set(Object.values(r).concat(eye && eye.value !== '?' ? [eye.value] : [])).size > 1;
     return {
-      value: r.hand, hand: r.hand, got: parts.slice(0, 3).join('・'),
+      value: r.hand, hand: r.hand, foot: r.foot, got: parts.slice(0, 3).join('・'),
       norm: '左利きは、およそ1割（調べ方と国で変わり、日本は少なめ）。手・足・耳・目の利きが全部同じ側とはかぎりません。' + (mixed ? '<b>あなたも、利きの側がまざっています。</b>' : ''),
       more: parts.join('<br>') + '<br>これは答える問題です（測ってはいません）。利き耳は、両耳に別の言葉を同時に流す方法（両耳分離聴）で測れますが、ここでは質問だけにしています。',
     };

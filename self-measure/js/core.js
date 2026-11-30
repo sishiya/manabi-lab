@@ -163,6 +163,7 @@ SM.showResult = (ctx, t, r) => {
     h('div', null, h('small', null, 'あなたの予想'), h('span', { class: 'v you' }, r.guessLabel || '—')),
     h('div', null, h('small', null, '測った結果'), h('span', { class: 'v got' }, r.got))));
   if (r.compare) box.append(h('p', { class: 'norm' }, h('b', null, r.compare)));
+  const cmp = SM.cmp && SM.cmp[t.id]; if (cmp) box.append(cmp(r)); // 平均とくらべる（compare.js）
   if (r.norm) box.append(h('p', { class: 'norm', html: r.norm }));
   if (r.more) box.append(h('details', null, h('summary', null, 'くわしく'), h('div', { html: r.more })));
   if (r.after) box.append(r.after); // 結果のあとに見せる、さわれる部分（例: 色の点の見くらべ）

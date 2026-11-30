@@ -21,7 +21,7 @@ SM.add({
   id: 'digits', group: 'mem', name: '数字の記憶', hint: '1つずつ出る数字を、何けたまで覚えられる？',
   predict: { q: '1つずつ出る数字を、順番どおりに何けたまで覚えられると思う？', opts: [4, 5, 6, 7, 8, 9].map(v => ({ v, label: v + 'けた' })) },
   judge: (g, v) => SM.diffWord(g, v, 'けた'),
-  srcs: ['Miller 1956', 'Cowan 2001（覚えておける量は、まとまりにして数えると約4つ）'],
+  srcs: ['Miller 1956', 'Cowan 2001（覚えておける量は、まとまりにして数えると約4つ）', 'Woods ほか 2011（数字の記憶の平均）'],
   async run(ctx) {
     ctx.q('数字が1つずつ出ます。消えたら、<b>出た順に</b>入れてください。');
     const disp = h('div', { class: 'box mono', style: 'height:120px;font-size:56px' }, ''); ctx.el.append(disp);
@@ -135,7 +135,7 @@ SM.add({
     const far = [7].reduce((s, l) => s + (st[l] ? st[l].k : 0), 0), farN = [7].reduce((s, l) => s + (st[l] ? st[l].n : 0), 0);
     const pn = nearN ? near / nearN : NaN, pf = farN ? far / farN : NaN;
     return {
-      value: pn, got: isFinite(pn) ? `0.2〜0.3秒あと: ${Math.round(pn * 100)}% 見えた` : '数えられる回が少なかった',
+      value: pn, far: pf, got: isFinite(pn) ? `0.2〜0.3秒あと: ${Math.round(pn * 100)}% 見えた` : '数えられる回が少なかった',
       norm: '1つめの数字に気づいてから0.2〜0.5秒ほどのあいだ、2つめを見落としやすくなります（注意の瞬き）。すぐ直後（約0.1秒）や、0.7秒ほどあとだと見えやすくなります。目は見ているのに、注意が追いつかないために起きます。',
       more: `1つめが見えた回のうち、2つめが見えた割合: <br>${rows.join('<br>')}<br>（0.7秒あと: ${isFinite(pf) ? Math.round(pf * 100) + '%' : '—'}）。1コマ ${fd.toFixed(1)}ms × ${per}。コマ落ちで数えなかった回: ${dropped}。`,
     };
