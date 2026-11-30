@@ -39,8 +39,17 @@ function calc(b, d = D_MOON) {
   return o;
 }
 
-// 満ち欠け: s は 0（新）→ 0.5（満）→ 1（新）。位相角と、地面の明るさ
-function phase(s) { const a = Math.abs(Math.PI - 2 * Math.PI * s); return { a, k: lambert(a), waxing: s < 0.5 }; }
+// 大気のない岩の星（月・水星）の満ち欠けの明るさ: 月の実測の式 m(α) = 0.026|α| + 4.0e-9 α^4（等級、α は度。Allen's Astrophysical Quantities）
+//   半月で満月の約 9%（ランベルトの球だと 32%）。でこぼこの影と、満月で急に明るくなる衝効果のため。
+const moonLaw = a => { const d = a * DEG; return Math.pow(10, -0.4 * (0.026 * d + 4.0e-9 * Math.pow(d, 4))); };
+// ロンメル＝ゼーリガーの球の、全体の明るさ（満ちたとき 1）。絵で1点ずつの明るさを実測に合わせるのに使う
+const lsDisk = a => { if (a < 1e-6) return 1; const h = a / 2; return Math.max(0, 1 - Math.sin(h) * Math.tan(h) * Math.log(1 / Math.tan(a / 4))); };
+
+// 満ち欠け: s は 0（新）→ 0.5（満）→ 1（新）。位相角と、全体の明るさ（満ちたとき 1）
+function phase(s, b) {
+  const a = Math.abs(Math.PI - 2 * Math.PI * s), rock = b && b.look && b.look.law === 'rock';
+  return { a, k: rock ? moonLaw(a) : lambert(a), waxing: s < 0.5, rock };
+}
 
 // 地面の明るさのたとえ（ルクス）
 function luxWord(lx) {

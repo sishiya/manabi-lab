@@ -73,35 +73,90 @@ function drawBody(g, cx, cy, R, b, c, ph, t, night) {
   const tilt = Math.sin(20 / DEG);
   if (R < 1.5) {   // 点にしか見えない（光る側の広さだけ明るい。新月では見えない）
     const k = b.star ? 1 : ph.k;
-    if (k < 0.01) return;
-    halo(g, cx, cy, 1.5, Math.min(0.8, 0.6 * k));
-    g.fillStyle = L.base; g.globalAlpha = Math.min(1, 0.15 + k); g.beginPath(); g.arc(cx, cy, 1.5, 0, 7); g.fill(); g.globalAlpha = 1; return;
+    if (k < 0.001) return;
+    const v = Math.sqrt(k);   // 目に感じる明るさは、光の強さの平方根くらい（目安）
+    halo(g, cx, cy, 1.5, Math.min(0.8, 0.6 * v));
+    g.fillStyle = L.base; g.globalAlpha = Math.min(1, 0.15 + v); g.beginPath(); g.arc(cx, cy, 1.5, 0, 7); g.fill(); g.globalAlpha = 1; return;
   }
-  const hk = b.star ? 1 : ph.k;
-  if (hk > 0.005) halo(g, cx, cy, R, Math.min(0.5, 0.47 * hk * Math.min(1, t * 3 + 0.2)));
+  // まわりのにじみ（目の中で光が散る）。目に感じる明るさ＝光の強さの平方根くらいで。小さい星ほど目立たせる
+  const hk = Math.sqrt(b.star ? 1 : ph.k);
+  if (hk > 0.03) halo(g, cx, cy, R, Math.min(0.5, 0.47 * hk * Math.min(1, t * 3 + (R < 6 ? 0.6 : 0.2))));
   const ring = back => drawRings(g, cx, cy, R, b, ph, night, back);
   ring(true);
   // 1) 円ぜんたいを、光の当たらない側の色（空と同じ）でぬる。うしろの星や環をかくす
   g.fillStyle = night; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
-  // 2) 光の当たる形だけを切りぬいて、表面・模様を描く（あとからかげを重ねないので、縁に筋が残らない）
-  g.save(); g.beginPath();
-  if (b.star) g.arc(cx, cy, R, 0, 7);
-  else {
-    const s = ph.waxing ? 1 : -1, tx = -Math.cos(ph.a), n = 64;
-    for (let i = 0; i <= n; i++) { const f = -Math.PI / 2 + Math.PI * i / n; const x = cx + s * R * Math.cos(f), y = cy + R * Math.sin(f); i ? g.lineTo(x, y) : g.moveTo(x, y); }
-    for (let i = 0; i <= n; i++) { const f = Math.PI / 2 - Math.PI * i / n; g.lineTo(cx + s * R * tx * Math.cos(f), cy + R * Math.sin(f)); }
-    g.closePath();
-  }
-  g.clip();
-  if (b.star || ph.k > 0.0005) {
-    g.fillStyle = L.base; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
-    pattern(g, cx, cy, R, L);
-    // 縁が暗い
-    const lg = g.createRadialGradient(cx, cy, R * 0.55, cx, cy, R); lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,.35)');
-    g.fillStyle = lg; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
-  }
-  g.restore();
+  // 2) 表面の光を1点ずつ計算して重ねる
+  if (b.star || ph.k > 1e-5) shadeBody(g, cx, cy, R, b, ph);
   ring(false);
+}
+
+// 太陽の向き（画面: x 右・y 上・z 見る人のほう）と、環の座標での向き
+function sunDir(ph) { const sx = (ph.waxing ? 1 : -1) * Math.sin(ph.a); return [sx, 0, Math.cos(ph.a)]; }
+function ringFrame(ph) {
+  const [sx, , sz] = sunDir(ph), cr = Math.cos(-RING_ROT), sr = Math.sin(-RING_ROT);
+  const S = [sx * cr, -sx * sr, sz], n = [0, Math.cos(RING_TILT), Math.sin(RING_TILT)];
+  return { S, n, mu0: S[1] * n[1] + S[2] * n[2] };
+}
+
+// 表面の明るさ（1点ずつ）。光の当たる向き μ0・見る向き μ から:
+//   岩の星（月・水星）: ロンメル＝ゼーリガー 2μ0/(μ0+μ)。満月でも縁まで同じ明るさ。全体が月の実測の満ち欠けになるよう倍率をかける
+//   ほかの星（雲・大気）: ランベルト μ0。縁ほど暗く、明暗の境へなだらかに暗くなる
+//   土星: 環の影（太陽へ向かう線が環を通ると e^(−τ/μ0) に減る）
+// 計算は光の強さのまま（リニア）で行い、画面の色（sRGB）にもどす
+let OFF = null;
+const SKY_GAIN = 8;   // 表示の都合: 明るさ 1/8 より暗いところで空がすけはじめる
+const LIN = Array.from({ length: 256 }, (_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+const ENC = Array.from({ length: 4096 }, (_, i) => { const c = i / 4095; return Math.round(255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055)); });
+function shadeBody(g, cx, cy, R, b, ph) {
+  const dpr = g.getTransform().a, W = g.canvas.width, H = g.canvas.height;
+  const x0 = Math.max(0, Math.floor((cx - R) * dpr)), x1 = Math.min(W, Math.ceil((cx + R) * dpr));
+  const y0 = Math.max(0, Math.floor((cy - R) * dpr)), y1 = Math.min(H, Math.ceil((cy + R) * dpr));
+  if (x1 <= x0 || y1 <= y0) return;
+  const ow = x1 - x0, oh = y1 - y0;
+  OFF = OFF || document.createElement('canvas'); OFF.width = ow; OFF.height = oh;
+  const o = OFF.getContext('2d', { willReadFrequently: true });
+  o.setTransform(dpr, 0, 0, dpr, -x0, -y0);
+  o.fillStyle = b.look.base; o.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  pattern(o, cx, cy, R, b.look);
+  const img = o.getImageData(0, 0, ow, oh), d = img.data;
+  const [sx, , sz] = b.star ? [0, 0, 1] : sunDir(ph);
+  const F = ph.rock ? Math.min(2, ph.k / Math.max(lsDisk(ph.a), 1e-3)) : 1;
+  const rf = b.rings ? ringFrame(ph) : null, cr = Math.cos(RING_ROT), sr = Math.sin(RING_ROT);
+  const Rd = R * dpr;
+  for (let py = 0; py < oh; py++) {
+    const Y = ((y0 + py + 0.5) / dpr - cy) / R;
+    for (let px = 0; px < ow; px++) {
+      const i = (py * ow + px) * 4, X = ((x0 + px + 0.5) / dpr - cx) / R, r2 = X * X + Y * Y;
+      const cov = Math.min(1, Math.max(0, (1 - Math.sqrt(r2)) * Rd + 0.5));
+      let I = 0;
+      if (cov > 0) {
+        const z = Math.sqrt(Math.max(0, 1 - r2)), mu0 = X * sx + z * sz;
+        if (b.star) I = 1 - 0.6 * (1 - z);   // 太陽の縁が暗い（目安）
+        else if (mu0 > 0) {
+          I = ph.rock ? 2 * mu0 / (mu0 + z) * F : mu0;
+          if (rf && Math.abs(rf.mu0) > 1e-4) {
+            // 画面 → 環の座標（y 上）
+            const lx = X * cr + Y * sr, ly = -X * sr + Y * cr, Q = [lx, -ly, z];
+            const t = -(Q[0] * rf.n[0] + Q[1] * rf.n[1] + Q[2] * rf.n[2]) / rf.mu0;
+            if (t > 0) {
+              const rr = Math.hypot(Q[0] + t * rf.S[0], Q[1] + t * rf.S[1], Q[2] + t * rf.S[2]) * b.r;
+              for (const [r1, r2b, tau] of b.rings) if (rr >= r1 && rr < r2b) { I *= Math.exp(-tau / Math.abs(rf.mu0)); break; }
+            }
+          }
+        }
+      }
+      // 光の当たる面は空よりずっと明るい（数千倍）ので、空の色は暗い側と明暗の境の近くだけにすける
+      const a = Math.min(1, SKY_GAIN * I) * cov;
+      if (a <= 0) { d[i] = d[i + 1] = d[i + 2] = d[i + 3] = 0; continue; }
+      const k = I / Math.min(1, SKY_GAIN * I);
+      d[i] = ENC[Math.min(4095, (LIN[d[i]] * k * 4095) | 0)];
+      d[i + 1] = ENC[Math.min(4095, (LIN[d[i + 1]] * k * 4095) | 0)];
+      d[i + 2] = ENC[Math.min(4095, (LIN[d[i + 2]] * k * 4095) | 0)];
+      d[i + 3] = Math.round(a * 255);
+    }
+  }
+  o.putImageData(img, 0, 0);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(OFF, x0, y0); g.restore();
 }
 
 // 環。光は「薄い層の粒が1回だけ光をはね返す」式（ロンメル＝ゼーリガー型。粒はランベルトの球）で、
@@ -113,9 +168,7 @@ function drawRings(g, cx, cy, R, b, ph, night, back) {
   if (!b.rings) return;
   const mu = Math.sin(RING_TILT), ce = Math.cos(RING_TILT), sc = R / b.r;
   // 太陽の向き（環の傾きの前の座標。x 右・y 上・z 見る人のほう）
-  const sx = (ph.waxing ? 1 : -1) * Math.sin(ph.a), cr = Math.cos(-RING_ROT), sr = Math.sin(-RING_ROT);
-  const S = [sx * cr, -sx * sr, Math.cos(ph.a)];
-  const n = [0, ce, mu], mu0 = S[1] * n[1] + S[2] * n[2], m0 = Math.abs(mu0);
+  const { S, n, mu0 } = ringFrame(ph), m0 = Math.abs(mu0);
   const P = lambert(ph.a);
   const ref = 0.5 * (1 - Math.exp(-2 * 2.0 / mu));
   const scr = (x, y) => [cx + (x * Math.cos(RING_ROT) - y * Math.sin(RING_ROT)) * sc, cy + (x * Math.sin(RING_ROT) + y * Math.cos(RING_ROT)) * sc];   // 3D(x, y上) → 画面

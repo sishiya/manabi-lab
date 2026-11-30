@@ -8,9 +8,9 @@ const SUN = { r: 695700, m: 1.989e30 };
 // look: 絵の色と模様（抽象の絵。写真は使わない）
 const BODIES = [
   { id: 'moon', name: '月', r: 1737.4, m: 0.07346e24, p: 0.12,
-    look: { base: '#c9c6bd', dark: '#8f8b82', kind: 'maria' } },
+    look: { base: '#c9c6bd', dark: '#8f8b82', kind: 'maria', law: 'rock' } },
   { id: 'mercury', name: '水星', r: 2439.7, m: 0.330e24, p: 0.142,
-    look: { base: '#b5ab9f', dark: '#857b70', kind: 'craters' } },
+    look: { base: '#b5ab9f', dark: '#857b70', kind: 'craters', law: 'rock' } },
   { id: 'mars', name: '火星', r: 3389.5, m: 0.642e24, p: 0.170,
     look: { base: '#c8724a', dark: '#8e4a30', kind: 'mars' } },
   { id: 'venus', name: '金星', r: 6051.8, m: 4.87e24, p: 0.689,

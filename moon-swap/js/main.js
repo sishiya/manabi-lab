@@ -20,7 +20,7 @@ function resize() {
 }
 
 function draw() {
-  const b = BODIES.find(x => x.id === S.id), c = calc(b), ph = phase(S.s);
+  const b = BODIES.find(x => x.id === S.id), c = calc(b), ph = phase(S.s, b);
   const w = cv.clientWidth, h = cv.clientHeight;
   g.clearRect(0, 0, w, h);
   drawScene(g, w, h, { b, c, ph, fov: S.fov });
