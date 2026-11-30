@@ -24,7 +24,8 @@ const BODIES = [
   { id: 'saturn', name: '土星', r: 58232, m: 568e24, p: 0.499,
     look: { base: '#e2cf9a', dark: '#c4ab72', kind: 'bands' },
     // 環（NASA Saturnian Rings Fact Sheet の半径 km）: C・B・カッシーニのすきま・A
-    rings: [[74658, 92000, 0.25], [92000, 117580, 0.75], [117580, 122170, 0.06], [122170, 136775, 0.5]] },
+    // 3つめは光学的厚さ τ（垂直に通るとき光が e^-τ に減る。代表値・目安）
+    rings: [[74658, 92000, 0.1], [92000, 117580, 2.0], [117580, 122170, 0.1], [122170, 136775, 0.6]] },
   { id: 'jupiter', name: '木星', r: 69911, m: 1898e24, p: 0.538,
     look: { base: '#dcc4a0', dark: '#a8805c', kind: 'jupiter' } },
   { id: 'sun', name: '太陽', r: SUN.r, m: SUN.m, p: 0, star: true,

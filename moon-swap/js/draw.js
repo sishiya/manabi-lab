@@ -25,8 +25,9 @@ function drawScene(g, w, h, st) {
   g.globalAlpha = 1;
   const cx = w * (fov < 20 ? 0.5 : 0.4), cy = hy - ALT * ppd, R = (c.ang / 2) * ppd;
   // 光の当たらない側の色: その高さの空の色（空気は星の手前で光る）＋地球の光でほんの少し
-  const sk = mix(top, low, Math.max(0, Math.min(1, cy / Math.max(hy, 1))));
-  st.night = rgb(sk.map(v => Math.min(255, v + 5)));
+  // 空と同じ上下のグラデーションでぬるので、明るい空では縁が見えない。地球の光は夜だけわずかに
+  const es = Math.round(5 * (1 - t)), add = c => rgb(c.map(v => Math.min(255, v + es)));
+  st.night = g.createLinearGradient(0, 0, 0, Math.max(hy, 1)); st.night.addColorStop(0, add(top)); st.night.addColorStop(1, add(low));
   if (hy >= h - 2) { drawBody(g, cx, cy, R, b, c, ph, t, st.night); return; }   // 水平線が見えない
   // 海
   const sea = mix([8, 13, 26], [46, 84, 120], t);
@@ -67,7 +68,7 @@ function halo(g, cx, cy, R, a) {
   g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R * 2.2 + 8, 0, 7); g.fill();
 }
 
-function drawBody(g, cx, cy, R, b, c, ph, t, night = 'rgb(11,14,25)') {
+function drawBody(g, cx, cy, R, b, c, ph, t, night) {
   const L = b.look;
   const tilt = Math.sin(20 / DEG);
   if (R < 1.5) {   // 点にしか見えない（光る側の広さだけ明るい。新月では見えない）
@@ -78,33 +79,80 @@ function drawBody(g, cx, cy, R, b, c, ph, t, night = 'rgb(11,14,25)') {
   }
   const hk = b.star ? 1 : ph.k;
   if (hk > 0.005) halo(g, cx, cy, R, Math.min(0.5, 0.47 * hk * Math.min(1, t * 3 + 0.2)));
-  const ring = (back) => {
-    if (!b.rings) return;
-    g.save(); g.translate(cx, cy); g.rotate(-0.12); g.scale(1, tilt);
-    for (const [r1, r2, a] of b.rings) {
-      const p1 = Math.atan(r1 / D_MOON) * DEG * (R / (c.ang / 2)) , p2 = Math.atan(r2 / D_MOON) * DEG * (R / (c.ang / 2));
-      g.strokeStyle = `rgba(226,212,170,${a * (0.35 + 0.65 * ph.k)})`; g.lineWidth = p2 - p1;
-      g.beginPath(); g.arc(0, 0, (p1 + p2) / 2, back ? Math.PI : 0, back ? 2 * Math.PI : Math.PI); g.stroke();
-    }
-    g.restore();
-  };
+  const ring = back => drawRings(g, cx, cy, R, b, ph, night, back);
   ring(true);
-  g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip();
-  g.fillStyle = L.base; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
-  pattern(g, cx, cy, R, L);
-  // 縁が暗い
-  const lg = g.createRadialGradient(cx, cy, R * 0.55, cx, cy, R); lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,.35)');
-  g.fillStyle = lg; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
-  // かげ（満ち欠け）: 円から光の当たる形を抜く
-  if (!b.star) {
-    const s = ph.waxing ? 1 : -1, tx = -Math.cos(ph.a), n = 48;
-    g.beginPath(); g.arc(cx, cy, R + 1, 0, 7);
+  // 1) 円ぜんたいを、光の当たらない側の色（空と同じ）でぬる。うしろの星や環をかくす
+  g.fillStyle = night; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
+  // 2) 光の当たる形だけを切りぬいて、表面・模様を描く（あとからかげを重ねないので、縁に筋が残らない）
+  g.save(); g.beginPath();
+  if (b.star) g.arc(cx, cy, R, 0, 7);
+  else {
+    const s = ph.waxing ? 1 : -1, tx = -Math.cos(ph.a), n = 64;
     for (let i = 0; i <= n; i++) { const f = -Math.PI / 2 + Math.PI * i / n; const x = cx + s * R * Math.cos(f), y = cy + R * Math.sin(f); i ? g.lineTo(x, y) : g.moveTo(x, y); }
     for (let i = 0; i <= n; i++) { const f = Math.PI / 2 - Math.PI * i / n; g.lineTo(cx + s * R * tx * Math.cos(f), cy + R * Math.sin(f)); }
-    g.closePath(); g.fillStyle = night; g.fill('evenodd');   // 光の当たらない側は模様も見えない（すき間なくぬる）
+    g.closePath();
+  }
+  g.clip();
+  if (b.star || ph.k > 0.0005) {
+    g.fillStyle = L.base; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    pattern(g, cx, cy, R, L);
+    // 縁が暗い
+    const lg = g.createRadialGradient(cx, cy, R * 0.55, cx, cy, R); lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,.35)');
+    g.fillStyle = lg; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
   }
   g.restore();
   ring(false);
+}
+
+// 環。光は「薄い層の粒が1回だけ光をはね返す」式（ロンメル＝ゼーリガー型。粒はランベルトの球）で、
+//   日の当たる面: P·μ0/(μ0+μ)·(1−e^(−τ(1/μ0+1/μ)))、日の当たらない面（すけてくる光）: P·μ0/(μ0−μ)·(e^(−τ/μ0)−e^(−τ/μ))
+//   μ0・μ は太陽・見る人の、環の面からの高さの sin。満月の B 環を 1 とする。うしろは e^(−τ/μ) だけ見える。
+//   本体の影: 本体を太陽の向きに環の面へ写したときの、太陽と反対側の半分。
+const RING_TILT = 20 / DEG, RING_ROT = -0.12;
+function drawRings(g, cx, cy, R, b, ph, night, back) {
+  if (!b.rings) return;
+  const mu = Math.sin(RING_TILT), ce = Math.cos(RING_TILT), sc = R / b.r;
+  // 太陽の向き（環の傾きの前の座標。x 右・y 上・z 見る人のほう）
+  const sx = (ph.waxing ? 1 : -1) * Math.sin(ph.a), cr = Math.cos(-RING_ROT), sr = Math.sin(-RING_ROT);
+  const S = [sx * cr, -sx * sr, Math.cos(ph.a)];
+  const n = [0, ce, mu], mu0 = S[1] * n[1] + S[2] * n[2], m0 = Math.abs(mu0);
+  const P = lambert(ph.a);
+  const ref = 0.5 * (1 - Math.exp(-2 * 2.0 / mu));
+  const scr = (x, y) => [cx + (x * Math.cos(RING_ROT) - y * Math.sin(RING_ROT)) * sc, cy + (x * Math.sin(RING_ROT) + y * Math.cos(RING_ROT)) * sc];   // 3D(x, y上) → 画面
+  const band = (r1, r2) => {   // 半分の輪（うしろ＝上半分）
+    g.save(); g.translate(cx, cy); g.rotate(RING_ROT); g.scale(sc, sc * mu);
+    g.beginPath(); const a0 = back ? Math.PI : 0, a1 = back ? 2 * Math.PI : Math.PI;
+    g.arc(0, 0, r2, a0, a1); g.arc(0, 0, r1, a1, a0, true); g.closePath(); g.restore();
+  };
+  // 本体の影（環の面の上の、半分のだ円）
+  const shadow = () => {
+    let u1 = [S[0] - mu0 * n[0], S[1] - mu0 * n[1], S[2] - mu0 * n[2]]; const l = Math.hypot(...u1);
+    if (l < 1e-6) return false;
+    u1 = u1.map(v => v / l);
+    const u2 = [n[1] * u1[2] - n[2] * u1[1], n[2] * u1[0] - n[0] * u1[2], n[0] * u1[1] - n[1] * u1[0]];
+    const st = Math.min(1e3, 1 / Math.max(m0, 1e-3)), N = 64;
+    g.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const f = Math.PI / 2 + Math.PI * i / N, a = b.r * Math.cos(f) * st, c2 = b.r * Math.sin(f);
+      const X = [a * u1[0] + c2 * u2[0], a * u1[1] + c2 * u2[1]];
+      const [px, py] = scr(X[0], -X[1]); i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.closePath(); return true;
+  };
+  for (const [r1, r2, tau] of b.rings) {
+    const op = 1 - Math.exp(-tau / mu);
+    let I = 0;
+    if (mu0 > 1e-4) I = P * m0 / (m0 + mu) * (1 - Math.exp(-tau * (1 / m0 + 1 / mu)));
+    else if (mu0 < -1e-4) I = Math.abs(m0 - mu) < 1e-6 ? P * (tau / mu) * Math.exp(-tau / mu) : P * m0 / (m0 - mu) * (Math.exp(-tau / m0) - Math.exp(-tau / mu));
+    // うしろをかくす（空の色＝手前の空気の光は残る）
+    band(r1, r2); g.globalAlpha = op; g.fillStyle = night; g.fill(); g.globalAlpha = 1;
+    const al = Math.min(0.95, 0.9 * I / ref);
+    if (al < 0.003) continue;
+    g.save();
+    if (shadow()) { g.rect(cx - 1e5, cy - 1e5, 2e5, 2e5); g.clip('evenodd'); }
+    band(r1, r2); g.globalAlpha = al; g.fillStyle = '#e6d8ae'; g.fill(); g.globalAlpha = 1;
+    g.restore();
+  }
 }
 
 // 模様（抽象。位置は半径に対する割合）
