@@ -29,5 +29,6 @@ window.TRIVIA_THUMBS = {
   'metamorphosis-trivia2': { t: 18.5, crop: [40, 300, 1000, 640], title: 'さなぎの中は\n[ぜんぶ]\nドロドロ？', line: '神経はほとんど生き残る' },
   'evolution-trivia3':     { t: 22.0, crop: [40, 200, 1000, 820], title: '恐竜の時代に\n[草]は\nなかった？', line: '恐竜のふんの化石から…' },
   'air-flow-trivia2':      { t: 22.0, crop: [40, 120, 1000, 880], title: 'ドアを閉めて\n寝たら\n[朝は何ppm？]', line: '6畳の寝室に2人' },
+  'metronome-sync-trivia2': { t: 4.5, crop: [20, 480, 1040, 520], title: '足並みが\nそろって\n[橋がゆれた？]', line: '開通2日で通行止めの歩道橋' },
   'house-dust-trivia1':    { t: 8.5, crop: [60, 360, 960, 740], title: 'ほこりの\n[8割]は\n人の皮ふ？', line: '確かめた研究が見つからない' },
 };

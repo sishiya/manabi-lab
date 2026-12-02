@@ -1,0 +1,38 @@
+1
+00:00:00,000 --> 00:00:02,680
+La causa y el efecto del balanceo del puente eran al revés.
+
+2
+00:00:02,680 --> 00:00:08,030
+En 2000, Londres abrió una nueva pasarela peatonal.
+El día de la inauguración, empezó a balancearse de lado.
+
+3
+00:00:08,030 --> 00:00:13,080
+La aceleración lateral llegó a un cuarto de la gravedad.
+Dos días después, la cerraron.
+
+4
+00:00:13,080 --> 00:00:18,080
+“Todos marcharon al mismo paso, por eso se movió”…
+Eso es lo que pensarías.
+
+5
+00:00:18,080 --> 00:00:26,080
+Pero al principio, nadie iba al mismo paso. Al pasar cierto número de personas,
+la gente ajustó su paso al puente que se balanceaba un poco.
+
+6
+00:00:26,080 --> 00:00:32,080
+Van al paso, y se balancea. Se balancea, y van al paso.
+Ninguno fue primero: es un solo ciclo.
+
+7
+00:00:32,080 --> 00:00:37,080
+En las pruebas, empezó de golpe
+cuando había unas 160 personas encima.
+
+8
+00:00:37,080 --> 00:00:41,150
+Igual que metrónomos sobre una tabla que se mueve.
+Las personas también eran péndulos.

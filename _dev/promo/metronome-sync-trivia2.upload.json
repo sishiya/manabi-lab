@@ -1,0 +1,17 @@
+{
+  "videoId": "VxKr4WLr7Ts",
+  "file": "_dev/promo/out/metronome-sync-trivia2-short.mp4",
+  "thumbnail": "_dev/promo/thumbs/metronome-sync-trivia2.jpg",
+  "privacy": "private",
+  "publishAt": "2026-12-06T21:00:00+09:00",
+  "captions": { "en": "_dev/promo/out/metronome-sync-trivia2-short.en.srt", "es": "_dev/promo/subs/metronome-sync-trivia2-short.es.srt", "ko": "_dev/promo/subs/metronome-sync-trivia2-short.ko.srt", "pt": "_dev/promo/subs/metronome-sync-trivia2-short.pt.srt", "zh-TW": "_dev/promo/subs/metronome-sync-trivia2-short.zh-TW.srt" },
+  "title": "【うんちく】人が足並みをそろえて橋をゆらした…は逆だった #Shorts",
+  "description": "2000年、ロンドンに新しい歩道橋（ミレニアム・ブリッジ）ができました。開通の日、橋は横にゆれはじめ、横ゆれは最大で重力の4分の1。2日後に通行止めになりました。\n\n「みんなが足並みをそろえたから、ゆれた」と思いがちですが、はじめはみんなばらばらに歩いていました。人数がある数をこえると、少しゆれた橋に人のほうが歩き方を合わせ、そろうからもっとゆれる、ゆれるからもっとそろう、というひとつの輪になります。試験では160人くらいをこえたところで、急にはじまりました。\n\n動画の人と橋の動きは、Strogatz ほか（2005）のモデル（論文の値）で計算しています。ゆれは大きく描いています。\n\n板の上のメトロノームがそろうのと同じしくみです。アプリ「メトロノームがそろうまで」に関係する話です。\n\nアプリ: https://sishiya.github.io/manabi-lab/metronome-sync/\n\nしし屋 まなびラボ（ほかのアプリ）: https://sishiya.github.io/manabi-lab/\n\n出どころ: Strogatz, Abrams, McRobie, Eckhardt & Ott (2005) Crowd synchrony on the Millennium Bridge. Nature 438: 43–44／D. P. Taylor, Damper Retrofit of the London Millennium Footbridge (Taylor Devices)\n\n声: VOICEVOX:冥鳴ひまり\nBGM: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#うんちく #雑学 #まなびラボ",
+  "tags": ["メトロノームがそろうまで", "ミレニアム・ブリッジ", "同期", "橋", "歩行者", "共振", "うんちく", "雑学", "Shorts", "まなびラボ", "しし屋", "Millennium Bridge", "synchronization", "did you know"],
+  "localizations": {
+    "en": {
+      "title": "Did you know? The bridge made the crowd march in step #Shorts",
+      "description": "In 2000, London opened a new footbridge (the Millennium Bridge). On opening day it began to sway sideways, with accelerations up to a quarter of gravity. Two days later it was closed.\n\nYou might think everyone marched in step and that shook it. But at first, people walked out of step. Past a certain crowd size, people adjusted their gait to the slightly swaying bridge: in step, so it sways more; it sways, so more fall in step — one loop. In tests, it started suddenly once about 160 people were on it. Turn on English subtitles (CC).\n\nThe people and bridge in the video are computed with the model of Strogatz et al. (2005), using the paper's values. The sway is drawn larger than real.\n\nSame mechanism as metronomes falling in step on a moving board. Related to the app \"Metronomes Falling into Step\".\n\nApp (switch to English with the EN button): https://sishiya.github.io/manabi-lab/metronome-sync/\n\nShishiya Manabi Lab (more apps): https://sishiya.github.io/manabi-lab/?lang=en\n\nSources: Strogatz, Abrams, McRobie, Eckhardt & Ott (2005) Crowd synchrony on the Millennium Bridge. Nature 438: 43–44 / D. P. Taylor, Damper Retrofit of the London Millennium Footbridge (Taylor Devices)\n\nVoice: VOICEVOX:Meimei Himari\nMusic: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#DidYouKnow #Science"
+    }
+  }
+}
