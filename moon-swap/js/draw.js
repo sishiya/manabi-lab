@@ -9,7 +9,8 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const STARS = (() => { let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; return Array.from({ length: 160 }, () => [r(), r() * 0.95, 0.4 + r() * 1.1, r()]); })();
 
 // 太陽の位置: 星から、満ち欠けで決まる角度（離角 = 180° − 位相角）だけ、黄道にそって地平線のほうへ。
-//   黄道は地平線と ECL 度で交わるとする（日本で 32〜78°。その間くらい）。夕方（満ちていく）は右下、朝（欠けていく）は左下
+//   星の位置での黄道の傾きを ECL 度とする（地平線との角度は日本で 32〜78°。その間くらいの目安）。月の軌道の傾き（±5°）は入れない。
+//   夕方（満ちていく）は右下、朝（欠けていく）は左下
 const ECL = 55 / DEG;
 function sunSky(ph) {
   const E = Math.PI - ph.a, s = ph.waxing ? 1 : -1, a0 = ALT / DEG;
@@ -28,7 +29,7 @@ function sunLux(alt) {
   }
   return 1.1e5;
 }
-const STARLIGHT_LUX = 0.001;
+const STARLIGHT_LUX = 0.001;   // 星あかり・夜空の光。−18° の表の値にもふくまれているので、深い夜では少し二重になる（わずか）
 
 function drawScene(g, w, h, st) {
   const { b, c, ph, fov } = st;
@@ -161,7 +162,8 @@ const SKY_GAIN = 8;   // 表示の都合: 日の当たる面の色が空の色�
 const LIN = Array.from({ length: 256 }, (_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
 const ENC = Array.from({ length: 4096 }, (_, i) => { const c = i / 4095; return Math.round(255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055)); });
 // 地球照: 地球に照らされた明るさ ÷ 太陽に照らされた明るさ = 地球の幾何アルベド ×（地球の半径/距離）² × 地球の満ち欠け（相手から見て位相角 180° − α）。
-//   月で満地球のとき約 1.2 万分の1。画面ではそのままだと見えないので、暗い空に目が慣れたぶんとして ES_GAIN 倍にして描く（空が明るいと消える）
+//   月で満地球のとき約 1.2×10⁻⁴（約 8,400 分の1。満地球 −17 等と太陽 −26.7 等の差とも合う）。
+//   画面の明るさの幅に入らず真っ黒になるので、見た目に近づける表示の都合で ES_GAIN 倍にして描く（物理の値ではない。空が明るいと消える）
 const ES_GAIN = 250;
 function earthshine(ph, t) { return EARTH.p * Math.pow(EARTH.r / D_MOON, 2) * lambert(Math.PI - ph.a) * ES_GAIN * Math.pow(1 - t, 2); }
 function shadeBody(g, cx, cy, R, b, ph, t = 0) {
