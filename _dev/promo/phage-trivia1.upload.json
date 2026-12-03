@@ -1,0 +1,17 @@
+{
+  "videoId": "UYYKwU4FuJ8",
+  "file": "_dev/promo/out/phage-trivia1-short.mp4",
+  "thumbnail": "_dev/promo/thumbs/phage-trivia1.jpg",
+  "privacy": "private",
+  "publishAt": "2026-12-07T21:00:00+09:00",
+  "captions": { "en": "_dev/promo/out/phage-trivia1-short.en.srt", "es": "_dev/promo/subs/phage-trivia1-short.es.srt", "ko": "_dev/promo/subs/phage-trivia1-short.ko.srt", "pt": "_dev/promo/subs/phage-trivia1-short.pt.srt", "zh-TW": "_dev/promo/subs/phage-trivia1-short.zh-TW.srt" },
+  "title": "【うんちく】この30秒で、海ではウイルスの感染が3×10²⁴回 #Shorts",
+  "description": "この動画を見ているあいだにも、海ではウイルスが生きものにとりついています。その回数は、1秒におよそ10の23乗回。世界の人ひとりあたりにすると、1秒に約12兆回です。\n\n海のウイルスはぜんぶでおよそ10の30乗。海でいちばん多い「いのちのようなもの」です。この30秒では、およそ3×10の24乗回の感染が起きています。\n\n数はどれも桁の見積もりです。とりつく相手は、細菌からエビ・クジラまでいます。絵は形のイメージです。\n\nアプリ「細菌にとりつくウイルス」に関係する話です。\n\nアプリ: https://sishiya.github.io/manabi-lab/phage/\n\nしし屋 まなびラボ（ほかのアプリ）: https://sishiya.github.io/manabi-lab/\n\n出どころ: Suttle (2007) Marine viruses — major players in the global ecosystem. Nature Reviews Microbiology 5: 801–812／人の数: 国連 世界人口推計 2024\n\n声: VOICEVOX:冥鳴ひまり\nBGM: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#うんちく #雑学 #まなびラボ",
+  "tags": ["細菌にとりつくウイルス", "ウイルス", "ファージ", "海", "細菌", "微生物", "うんちく", "雑学", "Shorts", "まなびラボ", "しし屋", "virus", "bacteriophage", "ocean", "did you know"],
+  "localizations": {
+    "en": {
+      "title": "Did you know? In these 30 seconds, the ocean sees 3×10²⁴ virus infections #Shorts",
+      "description": "While you watch this, viruses are latching onto living things in the ocean — about 10²³ times every second. That is about 12 trillion per person on Earth, every second. Turn on English subtitles (CC).\n\nThere are about 10³⁰ viruses in the sea, the most numerous life-like things there. In these 30 seconds, about 3×10²⁴ infections happen.\n\nAll the numbers are order-of-magnitude estimates. The hosts range from bacteria to shrimp and whales. The drawings only show the general shapes.\n\nRelated to the app \"The Virus That Infects Bacteria\".\n\nApp (switch to English with the EN button): https://sishiya.github.io/manabi-lab/phage/\n\nShishiya Manabi Lab (more apps): https://sishiya.github.io/manabi-lab/?lang=en\n\nSources: Suttle (2007) Marine viruses — major players in the global ecosystem. Nature Reviews Microbiology 5: 801–812 / Population: UN World Population Prospects 2024\n\nVoice: VOICEVOX:Meimei Himari\nMusic: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#DidYouKnow #Science"
+    }
+  }
+}

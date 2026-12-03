@@ -18,16 +18,17 @@
 'use strict';
 // うんちく phage-1（型C この動画のあいだに）「この30秒で、海ではウイルスの感染が 3×10²⁴ 回」。台本は trivia/phage.md、直しは trivia/REVIEW.md
 // 出どころ: Suttle (2007) Nature Reviews Microbiology 5, 801–812（海のウイルス 約10³⁰・1秒に約10²³回の感染。桁の見積もり）
+// 2026-12-03 に論文の要旨で確かめた: “The estimated 10^30 viruses in the ocean …”“Every second, approximately 10^23 viral infections occur in the ocean”“most abundant ‘lifeforms’”“from shrimp to whales”
 // 人の数: 国連 世界人口推計 2024（約82億）→ 10²³ ÷ 8.2×10⁹ ≒ 1.2×10¹³（約12兆）
 // 細菌・ウイルスの絵は形のイメージ。右上の時計はキットの TK.clock だと右はし 120px にかかるので、このページで少し左に描く
 const DUR = 30;
 const subs = [
   { a: 0.0, b: 2.0, ja: 'この動画を見ているあいだに、海で起きていること。', en: 'What happens in the ocean while you watch this.', noBurn: true },
-  { a: 2.0, b: 7.0, ja: 'ウイルスが、[細菌にとりつく]。', en: 'Viruses latch onto bacteria.' },
-  { a: 7.0, b: 12.0, ja: 'その回数、1秒に、\n[およそ10の23乗回]。', en: 'That happens about 10²³ times\nevery second.' },
-  { a: 12.0, b: 18.0, ja: '世界の人ひとりあたり、\n1秒に[約12兆回]。', en: 'That’s about 12 trillion per person\non Earth, every second.' },
-  { a: 18.0, b: 24.0, ja: '海のウイルスは、ぜんぶで[10の30乗]。\n海でいちばん多い「いのちのようなもの」。', en: 'There are about 10³⁰ viruses in the sea,\nthe most numerous life-like things there.' },
-  { a: 24.0, b: 30.0, ja: 'この30秒で、およそ[3×10の24乗回]。\n…いまも。', en: 'In these 30 seconds: about 3×10²⁴.\n…And it’s still going.' },
+  { a: 2.0, b: 7.0, ja: 'ウイルスが\n[細菌にとりつく]', en: 'Viruses latch onto bacteria.' },
+  { a: 7.0, b: 12.0, ja: 'その回数、1秒に\n[およそ10の23乗回]', en: 'That happens about 10²³ times\nevery second.' },
+  { a: 12.0, b: 18.0, ja: '世界の人ひとりあたり\n1秒に[約12兆回]', en: 'That’s about 12 trillion per person\non Earth, every second.' },
+  { a: 18.0, b: 24.0, ja: '海のウイルスは[10の30乗]\n海でいちばん多い\n「いのちのようなもの」', en: 'There are about 10³⁰ viruses in the sea,\nthe most numerous life-like things there.' },
+  { a: 24.0, b: 30.0, ja: 'この30秒で\nおよそ[3×10の24乗回]\n…いまも', en: 'In these 30 seconds: about 3×10²⁴.\n…And it’s still going.' },
 ];
 const cues = [{ t: 0.05, type: 'pop' }, { t: 2.0, type: 'whoosh' }, { t: 4.4, type: 'pop' }, { t: 12.0, type: 'whoosh' }, { t: 14.0, type: 'ding' },
   { t: 18.0, type: 'rise' }, { t: 24.0, type: 'whoosh' }, { t: 28.0, type: 'ding' }];
@@ -127,7 +128,7 @@ function draw(g, t) {
     bacterium(g, 860, 700, 0.55, -0.5); phage(g, 820, 650, 0.5, 1);   // とりつく1回
     PL.ink(g, gg => { gg.moveTo(110, 900); gg.lineTo(700, 900); }, 3);
     g.restore();
-    TK.note(g, t, 7.4, 12.0, '多くは、細菌やラン藻にとりつくウイルス', { size: 32 });
+    TK.note(g, t, 7.4, 12.0, 'とりつく相手は、細菌からエビ・クジラまで', { size: 30, y: 1150 });
   }
   // 12〜18: 人ひとりあたり
   if (t >= 12.0 && t < 18.0) {
@@ -144,7 +145,7 @@ function draw(g, t) {
     g.globalAlpha = f * 0.85;
     for (let i = 0; i < 9; i++) PL.walker(g, 160 + i * 95, 1150, 0, i * 0.7, 0.32);   // 人の列（かざり）
     g.restore();
-    TK.note(g, t, 12.4, 18.0, '人の数: 国連 世界人口推計 2024', { size: 32 });
+    TK.note(g, t, 12.4, 18.0, '人の数: 国連 世界人口推計 2024（約82億）', { size: 28, y: 1185 });
   }
   // 18〜24: 海のウイルス 10³⁰（点がだんだんふえる。1つずつは小さなファージの点）
   if (t >= 18.0 && t < 24.0) {
@@ -173,7 +174,7 @@ function draw(g, t) {
     g.restore();
   }
   header(g, t);
-  if (t >= 28.0) TK.note(g, t, 28.0, 30.0, '出どころ: Suttle (2007) Nature Reviews Microbiology 5, 801–812\n人の数: 国連 世界人口推計 2024', { size: 30, y: 1130 });   // 2行の注は帯の上に
+  if (t >= 28.0) TK.note(g, t, 28.0, 30.0, '出どころ: Suttle (2007)\nNature Reviews Microbiology 5, 801–812\n人の数: 国連 世界人口推計 2024', { size: 28, y: 1110 });   // 3行の注は帯の上に
 }
 
 triviaStart({ out: 'phage-trivia1', voice: 'auto', dur: DUR, draw, subs, cues, peek: 1.5 });
