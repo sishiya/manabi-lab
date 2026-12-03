@@ -1,6 +1,6 @@
 // 月を入れかえたら — 星の値（NASA Planetary Fact Sheet。半径は平均の半径 km、質量 kg、p は幾何アルベド）
 'use strict';
-const EARTH = { r: 6371.0, m: 5.972e24 };
+const EARTH = { r: 6371.0, m: 5.972e24, p: 0.434 };   // p: 幾何アルベド（地球照に使う）
 const D_MOON = 384400;          // いまの月までの距離 km（相手はみなここに置く）
 const YEAR_DAYS = 365.256;      // 地球の1年（満ち欠けのくり返しを出すため）
 const SUN = { r: 695700, m: 1.989e30 };

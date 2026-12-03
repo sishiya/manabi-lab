@@ -8,39 +8,73 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 // 星の並び（毎回同じ）
 const STARS = (() => { let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; return Array.from({ length: 160 }, () => [r(), r() * 0.95, 0.4 + r() * 1.1, r()]); })();
 
+// 太陽の位置: 星から、満ち欠けで決まる角度（離角 = 180° − 位相角）だけ、黄道にそって地平線のほうへ。
+//   黄道は地平線と ECL 度で交わるとする（日本で 32〜78°。その間くらい）。夕方（満ちていく）は右下、朝（欠けていく）は左下
+const ECL = 55 / DEG;
+function sunSky(ph) {
+  const E = Math.PI - ph.a, s = ph.waxing ? 1 : -1, a0 = ALT / DEG;
+  const B = [0, Math.sin(a0), Math.cos(a0)], eu = [0, Math.cos(a0), -Math.sin(a0)];
+  const d = [s * Math.cos(ECL), -Math.sin(ECL) * eu[1], -Math.sin(ECL) * eu[2]];
+  const S = B.map((v, i) => v * Math.cos(E) + d[i] * Math.sin(E));
+  const alt = Math.asin(Math.max(-1, Math.min(1, S[1]))) * DEG, az = Math.atan2(S[0], S[2]) * DEG;
+  return { alt, az, lux: sunLux(alt) };
+}
+// 太陽（と空）による地面の明るさ（晴れ。日の入り約 600 lx、市民薄明の終わり約 3.4 lx、航海薄明の終わり約 0.008 lx。目安）
+const SUN_LUX = [[-90, -9], [-18, -3.15], [-12, -2.1], [-6, 0.53], [0, 2.78], [5, 3.6], [10, 4.0], [20, 4.48], [30, 4.74], [60, 5.0], [90, 5.05]];
+function sunLux(alt) {
+  for (let i = 1; i < SUN_LUX.length; i++) if (alt <= SUN_LUX[i][0]) {
+    const [a0, l0] = SUN_LUX[i - 1], [a1, l1] = SUN_LUX[i];
+    return Math.pow(10, l0 + (l1 - l0) * (alt - a0) / (a1 - a0));
+  }
+  return 1.1e5;
+}
+const STARLIGHT_LUX = 0.001;
+
 function drawScene(g, w, h, st) {
   const { b, c, ph, fov } = st;
   // 星が画面の上に出るとき（望遠）は、カメラを星のほうへ上げる。水平線は下へ（画面の外へ出ることもある）
   const ppd = w / fov, hy0 = Math.round(h * 0.8), up = Math.max(0, h * 0.42 - (hy0 - ALT * ppd)), hy = hy0 + up, sky = Math.min(hy, h);
-  // 地面の明るさ → 空の明るさ（0.1 ルクスで夜、1 万ルクスで昼の色）
-  const lx = b.star ? 1e6 : c.luxFull * ph.k;
+  if (c.inside) { drawInside(g, w, h); return; }
+  // 地面の明るさ = 星の光 + 太陽（薄明・昼）+ 星あかり → 空の明るさ（0.1 ルクスで夜、1 万ルクスで昼の色）
+  const sun = sunSky(ph);
+  const lx = c.luxFull * ph.k + sun.lux + STARLIGHT_LUX;
+  st.lux = lx; st.sun = sun;
   const t = Math.max(0, Math.min(1, (Math.log10(Math.max(lx, 1e-4)) + 1) / 5));
   const top = mix([6, 9, 20], [58, 108, 170], t), low = mix([16, 24, 44], [150, 186, 214], t);
-  if (c.inside) { drawInside(g, w, h); return; }
   let gr = g.createLinearGradient(0, 0, 0, Math.max(hy, 1)); gr.addColorStop(0, rgb(top)); gr.addColorStop(1, rgb(low));
   g.fillStyle = gr; g.fillRect(0, 0, w, sky);
-  // 星（空が明るくなると見えなくなる）
+  const cx = w * (fov < 20 ? 0.5 : 0.4), cy = hy - ALT * ppd, R = (c.ang / 2) * ppd;
+  // 夕焼け・朝焼け: 太陽が地平線の近く（−10〜+6°）のとき、太陽の方角の地平線を橙に
+  const sx = cx + sun.az * ppd, sy = hy - sun.alt * ppd;
+  const glow = Math.max(0, 1 - Math.abs(sun.alt + 2) / 8);
+  if (glow > 0) {
+    const rr = Math.max(w, h) * 0.9, gg = g.createRadialGradient(sx, Math.max(hy, sy), 0, sx, Math.max(hy, sy), rr);
+    gg.addColorStop(0, `rgba(255,150,70,${0.75 * glow})`); gg.addColorStop(0.35, `rgba(240,120,90,${0.3 * glow})`); gg.addColorStop(1, 'rgba(240,120,90,0)');
+    g.fillStyle = gg; g.fillRect(0, 0, w, sky);
+  }
+  // 太陽（地平線より上で、画面の中にあるとき）
+  if (sun.alt > -0.3 && sx > -40 && sx < w + 40) drawSun(g, sx, sy, Math.max(1.5, 0.267 * ppd));
+  // 光の当たらない側の下地: ここまでの空（夕焼け・太陽のにじみも）をそのまま写す。空気の光は星の手前にあるので、暗い側は空と見分けがつかない
+  st.night = skyPattern(g);
+  // 星（空が明るくなると見えなくなる）。うしろにあるので、相手の暗い側にかくれる
   const sa = Math.max(0, 1 - t * 2.2);
   if (sa > 0) for (const [x, y, r, tw] of STARS) { g.globalAlpha = sa * (0.35 + 0.65 * tw); g.fillStyle = '#e8eef8'; g.fillRect(x * w, y * sky, r, r); }
   g.globalAlpha = 1;
-  const cx = w * (fov < 20 ? 0.5 : 0.4), cy = hy - ALT * ppd, R = (c.ang / 2) * ppd;
-  // 光の当たらない側の色: その高さの空の色（空気は星の手前で光る）＋地球の光でほんの少し
-  // 空と同じ上下のグラデーションでぬるので、明るい空では縁が見えない。地球の光は夜だけわずかに
-  const es = Math.round(5 * (1 - t)), add = c => rgb(c.map(v => Math.min(255, v + es)));
-  st.night = g.createLinearGradient(0, 0, 0, Math.max(hy, 1)); st.night.addColorStop(0, add(top)); st.night.addColorStop(1, add(low));
   if (hy >= h - 2) { drawBody(g, cx, cy, R, b, c, ph, t, st.night); return; }   // 水平線が見えない
   // 海
   const sea = mix([8, 13, 26], [46, 84, 120], t);
   g.fillStyle = rgb(sea); g.fillRect(0, hy, w, h - hy);
-  // 海に映る光の道
-  if (t > 0.02 || c.bright * ph.k > 0.3) {
-    const a = Math.min(0.7, 0.15 + t), bw = Math.max(6, R * 1.2);
+  // 海に映る光の道（明るいほうの下に。太陽が出ていれば太陽の下）
+  const path = (x, bw, a, col) => {
     for (let y = hy + 2; y < h; y += 3) {
       const q = (y - hy) / (h - hy), ww = bw * (0.6 + q * 1.6) * (0.7 + 0.3 * Math.sin(y * 1.7));
-      g.globalAlpha = a * (1 - q * 0.5); g.fillStyle = '#f2ead0'; g.fillRect(cx - ww / 2, y, ww, 1);
+      g.globalAlpha = a * (1 - q * 0.5); g.fillStyle = col; g.fillRect(x - ww / 2, y, ww, 1);
     }
     g.globalAlpha = 1;
-  }
+  };
+  const bodyLux = c.luxFull * ph.k;
+  if (sun.alt > -0.3) path(sx, Math.max(10, 0.6 * ppd), Math.min(0.85, 0.3 + 0.1 * sun.alt), sun.alt < 6 ? '#ffd9a0' : '#fff6e0');
+  else if (bodyLux > 0.05 * sun.lux && (t > 0.02 || c.bright * ph.k > 0.3)) path(cx, Math.max(6, R * 1.2), Math.min(0.7, 0.15 + t), '#f2ead0');
   // 水平線・岬と灯台・浜と人（大きさの目安）
   g.strokeStyle = 'rgba(200,215,230,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, hy + .5); g.lineTo(w, hy + .5); g.stroke();
   const land = mix([10, 14, 24], [40, 52, 64], t);
@@ -54,6 +88,24 @@ function drawScene(g, w, h, st) {
   }
   // 星（入れかえた相手）
   drawBody(g, cx, cy, R, b, c, ph, t, st.night);
+}
+
+// いまの画面（空だけの段階）を写した模様。画面の画素の大きさに合わせる
+let SKYC = null;
+function skyPattern(g) {
+  const cv = g.canvas, dpr = g.getTransform().a;
+  SKYC = SKYC || document.createElement('canvas'); SKYC.width = cv.width; SKYC.height = cv.height;
+  SKYC.getContext('2d', { willReadFrequently: true }).drawImage(cv, 0, 0);
+  const p = g.createPattern(SKYC, 'no-repeat'); p.setTransform(new DOMMatrix([1 / dpr, 0, 0, 1 / dpr, 0, 0]));
+  return p;
+}
+
+// 空の太陽（まぶしいので、まわりに大きなにじみ）
+function drawSun(g, x, y, r) {
+  const gg = g.createRadialGradient(x, y, r, x, y, r * 12 + 40);
+  gg.addColorStop(0, 'rgba(255,250,232,.9)'); gg.addColorStop(0.25, 'rgba(255,240,200,.35)'); gg.addColorStop(1, 'rgba(255,240,200,0)');
+  g.fillStyle = gg; g.beginPath(); g.arc(x, y, r * 12 + 40, 0, 7); g.fill();
+  g.fillStyle = '#fffdf4'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
 }
 
 function drawInside(g, w, h) {
@@ -86,15 +138,16 @@ function drawBody(g, cx, cy, R, b, c, ph, t, night) {
   // 1) 円ぜんたいを、光の当たらない側の色（空と同じ）でぬる。うしろの星や環をかくす
   g.fillStyle = night; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
   // 2) 表面の光を1点ずつ計算して重ねる
-  if (b.star || ph.k > 1e-5) shadeBody(g, cx, cy, R, b, ph);
+  shadeBody(g, cx, cy, R, b, ph, t);
   ring(false);
 }
 
 // 太陽の向き（画面: x 右・y 上・z 見る人のほう）と、環の座標での向き
-function sunDir(ph) { const sx = (ph.waxing ? 1 : -1) * Math.sin(ph.a); return [sx, 0, Math.cos(ph.a)]; }
+// 光の当たる側は太陽のほう（夕方は右下、朝は左下。黄道の傾き ECL）を向く
+function sunDir(ph) { const s = ph.waxing ? 1 : -1, sa = Math.sin(ph.a); return [s * sa * Math.cos(ECL), -sa * Math.sin(ECL), Math.cos(ph.a)]; }
 function ringFrame(ph) {
-  const [sx, , sz] = sunDir(ph), cr = Math.cos(-RING_ROT), sr = Math.sin(-RING_ROT);
-  const S = [sx * cr, -sx * sr, sz], n = [0, Math.cos(RING_TILT), Math.sin(RING_TILT)];
+  const [sx, sy, sz] = sunDir(ph), X = sx, Y = -sy, cr = Math.cos(RING_ROT), sr = Math.sin(RING_ROT);   // 画面（y 下）→ 環の座標（y 上）
+  const S = [X * cr + Y * sr, X * sr - Y * cr, sz], n = [0, Math.cos(RING_TILT), Math.sin(RING_TILT)];
   return { S, n, mu0: S[1] * n[1] + S[2] * n[2] };
 }
 
@@ -104,10 +157,14 @@ function ringFrame(ph) {
 //   土星: 環の影（太陽へ向かう線が環を通ると e^(−τ/μ0) に減る）
 // 計算は光の強さのまま（リニア）で行い、画面の色（sRGB）にもどす
 let OFF = null;
-const SKY_GAIN = 8;   // 表示の都合: 明るさ 1/8 より暗いところで空がすけはじめる
+const SKY_GAIN = 8;   // 表示の都合: 日の当たる面の色が空の色に勝つ速さ
 const LIN = Array.from({ length: 256 }, (_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
 const ENC = Array.from({ length: 4096 }, (_, i) => { const c = i / 4095; return Math.round(255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055)); });
-function shadeBody(g, cx, cy, R, b, ph) {
+// 地球照: 地球に照らされた明るさ ÷ 太陽に照らされた明るさ = 地球の幾何アルベド ×（地球の半径/距離）² × 地球の満ち欠け（相手から見て位相角 180° − α）。
+//   月で満地球のとき約 1.2 万分の1。画面ではそのままだと見えないので、暗い空に目が慣れたぶんとして ES_GAIN 倍にして描く（空が明るいと消える）
+const ES_GAIN = 250;
+function earthshine(ph, t) { return EARTH.p * Math.pow(EARTH.r / D_MOON, 2) * lambert(Math.PI - ph.a) * ES_GAIN * Math.pow(1 - t, 2); }
+function shadeBody(g, cx, cy, R, b, ph, t = 0) {
   const dpr = g.getTransform().a, W = g.canvas.width, H = g.canvas.height;
   const x0 = Math.max(0, Math.floor((cx - R) * dpr)), x1 = Math.min(W, Math.ceil((cx + R) * dpr));
   const y0 = Math.max(0, Math.floor((cy - R) * dpr)), y1 = Math.min(H, Math.ceil((cy + R) * dpr));
@@ -119,7 +176,9 @@ function shadeBody(g, cx, cy, R, b, ph) {
   o.fillStyle = b.look.base; o.fillRect(cx - R, cy - R, 2 * R, 2 * R);
   pattern(o, cx, cy, R, b.look);
   const img = o.getImageData(0, 0, ow, oh), d = img.data;
-  const [sx, , sz] = b.star ? [0, 0, 1] : sunDir(ph);
+  // その場所の空（skyPattern で写したもの）
+  const sd = SKYC && SKYC.width === W && SKYC.height === H ? SKYC.getContext('2d', { willReadFrequently: true }).getImageData(x0, y0, ow, oh).data : null;
+  const [sx, sy, sz] = b.star ? [0, 0, 1] : sunDir(ph), es = b.star ? 0 : earthshine(ph, t);
   const F = ph.rock ? Math.min(2, ph.k / Math.max(lsDisk(ph.a), 1e-3)) : 1;
   const rf = b.rings ? ringFrame(ph) : null, cr = Math.cos(RING_ROT), sr = Math.sin(RING_ROT);
   const Rd = R * dpr;
@@ -128,11 +187,11 @@ function shadeBody(g, cx, cy, R, b, ph) {
     for (let px = 0; px < ow; px++) {
       const i = (py * ow + px) * 4, X = ((x0 + px + 0.5) / dpr - cx) / R, r2 = X * X + Y * Y;
       const cov = Math.min(1, Math.max(0, (1 - Math.sqrt(r2)) * Rd + 0.5));
-      let I = 0;
+      let I = 0, Ie = 0;
       if (cov > 0) {
-        const z = Math.sqrt(Math.max(0, 1 - r2)), mu0 = X * sx + z * sz;
+        const z = Math.sqrt(Math.max(0, 1 - r2)), mu0 = X * sx - Y * sy + z * sz;
         if (b.star) I = 1 - 0.6 * (1 - z);   // 太陽の縁が暗い（目安）
-        else if (mu0 > 0) {
+        else if (mu0 > 0 && ph.k > 1e-5) {
           I = ph.rock ? 2 * mu0 / (mu0 + z) * F : mu0;
           if (rf && Math.abs(rf.mu0) > 1e-4) {
             // 画面 → 環の座標（y 上）
@@ -144,15 +203,20 @@ function shadeBody(g, cx, cy, R, b, ph) {
             }
           }
         }
+        // 地球照（地球は見る人の向きから照らす: μ0 = μ）
+        if (!b.star && es > 0) Ie = es * (ph.rock ? 1 : z);
       }
-      // 光の当たる面は空よりずっと明るい（数千倍）ので、空の色は暗い側と明暗の境の近くだけにすける
-      const a = Math.min(1, SKY_GAIN * I) * cov;
-      if (a <= 0) { d[i] = d[i + 1] = d[i + 2] = d[i + 3] = 0; continue; }
-      const k = I / Math.min(1, SKY_GAIN * I);
-      d[i] = ENC[Math.min(4095, (LIN[d[i]] * k * 4095) | 0)];
-      d[i + 1] = ENC[Math.min(4095, (LIN[d[i + 1]] * k * 4095) | 0)];
-      d[i + 2] = ENC[Math.min(4095, (LIN[d[i + 2]] * k * 4095) | 0)];
-      d[i + 3] = Math.round(a * 255);
+      if (cov <= 0) { d[i] = d[i + 1] = d[i + 2] = d[i + 3] = 0; continue; }
+      // 色 = 空（手前の空気の光）＋ 表面の光。日の当たる面は空よりずっと明るい（数千倍）ので、色は表面の色へ早く移る
+      //   （空＋K×表面）の色あいで、明るさは「空＋表面」（空より暗くはならない）。地球照はそのまま足す
+      const s0 = sd ? LIN[sd[i]] : 0, s1 = sd ? LIN[sd[i + 1]] : 0, s2 = sd ? LIN[sd[i + 2]] : 0;
+      const b0 = LIN[d[i]], b1 = LIN[d[i + 1]], b2 = LIN[d[i + 2]];
+      const c0 = s0 + SKY_GAIN * b0 * I, c1 = s1 + SKY_GAIN * b1 * I, c2 = s2 + SKY_GAIN * b2 * I;
+      const lc = 0.2126 * c0 + 0.7152 * c1 + 0.0722 * c2;
+      const w = lc > 1e-9 ? (0.2126 * (s0 + b0 * I) + 0.7152 * (s1 + b1 * I) + 0.0722 * (s2 + b2 * I)) / lc : 1;
+      const v0 = s0 + (c0 * w + b0 * Ie - s0) * cov, v1 = s1 + (c1 * w + b1 * Ie - s1) * cov, v2 = s2 + (c2 * w + b2 * Ie - s2) * cov;
+      d[i] = ENC[Math.min(4095, (v0 * 4095) | 0)]; d[i + 1] = ENC[Math.min(4095, (v1 * 4095) | 0)]; d[i + 2] = ENC[Math.min(4095, (v2 * 4095) | 0)];
+      d[i + 3] = 255;
     }
   }
   o.putImageData(img, 0, 0);

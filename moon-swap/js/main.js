@@ -42,7 +42,10 @@ function draw() {
   // 満ち欠けの文字
   const s = S.s, days = s * c.synodicDays;
   const word = Math.abs(s - 0.5) < 0.03 ? '満ちている' : (s < 0.03 || s > 0.97) ? '新' : s < 0.5 ? '満ちていく' : '欠けていく';
-  $('phTxt').textContent = b.star ? '（自分で光るので、満ち欠けはない）' : `${word}（新から ${span(days)}）`;
+  // 星が高さ 16° にあるときの太陽の高さ → 時間帯（満ちていくなら夕方、欠けていくなら明け方）
+  const sa = sunSky(ph).alt, eve = ph.waxing;
+  const when = sa > 0 ? '昼（太陽が出ている）' : sa > -6 ? (eve ? '日の入りすぐ' : '日の出まえ') : sa > -18 ? (eve ? '夕方の薄明' : '明け方の薄明') : '夜';
+  $('phTxt').textContent = b.star ? '（自分で光るので、満ち欠けはない）' : `${word}（新から ${span(days)}）・${when}`;
   $('ph').disabled = !!b.star;
   // つまみ・ボタンの見た目を状態にそろえる（__mosw.set で変えたときも）
   $('ph').value = S.s;
