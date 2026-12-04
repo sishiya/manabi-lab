@@ -1,0 +1,28 @@
+1
+00:00:00,000 --> 00:00:02,200
+E se você lançasse uma curva na Lua?
+
+2
+00:00:02,200 --> 00:00:07,000
+Na Terra, o giro e o ar
+fazem cada arremesso desviar de um jeito.
+
+3
+00:00:07,000 --> 00:00:12,000
+A Lua não tem ar. Com qualquer giro,
+os quatro seguem a mesma linha.
+
+4
+00:00:12,000 --> 00:00:19,000
+E a gravidade é 1/6. Uma bola que cai cerca de 76 cm na Terra
+cai só cerca de 12 cm na Lua.
+
+5
+00:00:19,000 --> 00:00:25,100
+O ar rarefeito também importa. Num estádio a 1.600 m o ar é ~80%,
+e a “subida” da bola rápida diminui.
+
+6
+00:00:25,100 --> 00:00:30,100
+Na Lua, não há bolas com efeito.
+Só rápidas ou lentas.

@@ -1,0 +1,28 @@
+1
+00:00:00,000 --> 00:00:02,200
+¿Y si lanzaras una curva en la Luna?
+
+2
+00:00:02,200 --> 00:00:07,000
+En la Tierra, el giro y el aire
+hacen que cada lanzamiento se desvíe distinto.
+
+3
+00:00:07,000 --> 00:00:12,000
+La Luna no tiene aire. Con cualquier giro,
+los cuatro siguen la misma línea.
+
+4
+00:00:12,000 --> 00:00:19,000
+Y la gravedad es 1/6. Una bola que cae unos 76 cm en la Tierra
+cae solo unos 12 cm en la Luna.
+
+5
+00:00:19,000 --> 00:00:25,100
+El aire fino también cuenta. En un estadio a 1.600 m el aire es ~80 %,
+y la “subida” de la recta se reduce.
+
+6
+00:00:25,100 --> 00:00:30,100
+En la Luna no hay lanzamientos de efecto.
+Solo rápidos o lentos.

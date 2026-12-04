@@ -1,0 +1,16 @@
+{
+  "file": "_dev/promo/out/pitch-physics-trivia2-short.mp4",
+  "thumbnail": "_dev/promo/thumbs/pitch-physics-trivia2.jpg",
+  "privacy": "private",
+  "publishAt": "2026-12-08T21:00:00+09:00",
+  "captions": { "en": "_dev/promo/out/pitch-physics-trivia2-short.en.srt", "es": "_dev/promo/subs/pitch-physics-trivia2-short.es.srt", "ko": "_dev/promo/subs/pitch-physics-trivia2-short.ko.srt", "pt": "_dev/promo/subs/pitch-physics-trivia2-short.pt.srt", "zh-TW": "_dev/promo/subs/pitch-physics-trivia2-short.zh-TW.srt" },
+  "title": "【うんちく】月でカーブを投げたら、どうなる？ #Shorts",
+  "description": "地球では、同じ速さで投げても、回転と空気のおかげで球はそれぞれちがう向きに曲がります。でも月には空気がありません。どんな回転をかけても、同じ向きに放した球は4本ぜんぶ同じ線を通ります。\n\nしかも重力は地球の6分の1。152 km/h の球がホームまでに落ちる高さは、地球（回転なし）で約76 cm、月では約12 cmです。空気がうすいだけでも変わり、標高1600 mの球場（空気が約8割）では、ストレートが約7 cm 低く着きます。\n\n数字はアプリ「変化球のしくみ」と同じ計算のモデルで出したものです（放してからホームまで約16 m）。空気の割合は気温で変わる目安です。\n\nアプリ: https://sishiya.github.io/manabi-lab/pitch-physics/\n\nしし屋 まなびラボ（ほかのアプリ）: https://sishiya.github.io/manabi-lab/\n\n出どころ: A. M. Nathan (2011) Baseball Prospectus「Home Runs and Humidors: Is There a Connection?」・J. Kalk (2008) The Hardball Times「What to pack for Denver」・月の重力: NASA Moon Fact Sheet\n\n声: VOICEVOX:冥鳴ひまり\nBGM: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#うんちく #雑学 #まなびラボ",
+  "tags": ["変化球のしくみ", "変化球", "カーブ", "月", "野球", "物理", "重力", "うんちく", "雑学", "Shorts", "まなびラボ", "しし屋", "curveball", "baseball physics", "moon", "did you know"],
+  "localizations": {
+    "en": {
+      "title": "Did you know? On the Moon, no pitch can break #Shorts",
+      "description": "On Earth, spin and air make each pitch break in its own way, even at the same speed. But the Moon has no air. Whatever the spin, four pitches released the same way all follow the same line. Turn on English subtitles (CC).\n\nGravity is also 1/6. A 152 km/h pitch drops about 76 cm on its way to the plate on Earth (no spin), but only about 12 cm on the Moon. Thin air matters too: at a 1,600 m ballpark (about 80% of the air), the fastball arrives about 7 cm lower.\n\nThe numbers come from the same physics model as the app \"How Pitches Break\" (about 16 m from release to the plate). The air fraction changes with temperature, so it is a rough guide.\n\nApp (switch to English with the EN button): https://sishiya.github.io/manabi-lab/pitch-physics/\n\nShishiya Manabi Lab (more apps): https://sishiya.github.io/manabi-lab/?lang=en\n\nSources: A. M. Nathan (2011) Baseball Prospectus, \"Home Runs and Humidors: Is There a Connection?\"; J. Kalk (2008) The Hardball Times, \"What to pack for Denver\"; lunar gravity: NASA Moon Fact Sheet.\n\nVoice: VOICEVOX:Meimei Himari\nMusic: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#DidYouKnow #Science"
+    }
+  }
+}
