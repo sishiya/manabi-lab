@@ -4,21 +4,21 @@ import * as THREE from 'three';
 
 // 色の組（青い街・緑の街）。道・線路・高架の3色は凡例と同じ
 export const PALS = {
-  blue: { bg: 0x050a1a, edge: 0x4fd6ff, sel: 0xffe2a8, grid: 0x5aa0e8, base: 0x07101f, road: [0x3f8fd8, 0xff5fd2, 0xffc640], water: 0x0f3f8f, label: 0xa8e2ff },
-  green: { bg: 0x010603, edge: 0x3cff7e, sel: 0xf2ffe0, grid: 0x2fbf5c, base: 0x020a05, road: [0x1f9e4c, 0xb8ff3c, 0xfff27a], water: 0x0b3a22, label: 0x5fc983 },
+  blue: { bg: 0x08132a, top: 0x02040b, edge: 0x4fd6ff, sel: 0xffe2a8, grid: 0x5aa0e8, base: 0x07101f, road: [0x3f8fd8, 0xff5fd2, 0xffc640], water: 0x0f3f8f, label: 0xa8e2ff },
+  green: { bg: 0x03100a, top: 0x000201, edge: 0x3cff7e, sel: 0xf2ffe0, grid: 0x2fbf5c, base: 0x020a05, road: [0x1f9e4c, 0xb8ff3c, 0xfff27a], water: 0x0b3a22, label: 0x5fc983 },
 };
 // 光らせ方の3案（画面の中で切りかえる）。rain = 壁を流れ落ちる数字（その建物の測った高さと調べた年）
 export const LOOKS = {
   // mode 0 = 箱を描く、1〜3 = 面も線も描かない（すけて、壁は数字・足もとの光・スキャンだけで伝える）
   m: { name: 'データの雨', pal: 'green', mode: 0, add: false, face: 0x02120a, faceA: 1.0, width: 1.0, halo: 0.15, rain: 1, rainBg: 0.07, near: [35, 150], bloom: [0.8, 0.15, 0.55] },
-  w: { name: '文字の滝', pal: 'green', mode: 1, rain: 1, rainBg: 0.0, near: [20, 85], base: 0.16, bloom: [0.75, 0.2, 0.45] },
-  s: { name: 'スキャン', pal: 'green', mode: 2, rain: 0.2, rainBg: 0.0, near: [10, 35], base: 0.1, bloom: [0.8, 0.2, 0.45] },
-  n: { name: '近くだけ', pal: 'green', mode: 3, rain: 1, rainBg: 0.04, near: [10, 32], base: 0.2, bloom: [0.75, 0.2, 0.45] },
+  w: { name: '文字の滝', pal: 'green', mode: 1, rain: 1, rainBg: 0.0, near: [20, 85], base: 0.0, refl: 0.32, bloom: [0.75, 0.2, 0.45] },
+  s: { name: 'スキャン', pal: 'green', mode: 2, rain: 0.2, rainBg: 0.0, near: [10, 35], base: 0.0, refl: 0.25, bloom: [0.8, 0.2, 0.45] },
+  n: { name: '近くだけ', pal: 'green', mode: 3, rain: 1, rainBg: 0.04, near: [10, 32], base: 0.0, refl: 0.3, bloom: [0.75, 0.2, 0.45] },
 };
 export const BG = new THREE.Color(PALS.blue.bg);
 const FOG = 380; // m（このあたりで紺に溶ける）
 const U = { // いくつもの材質で同じものを使う
-  bg: { value: BG }, fog: { value: FOG }, half: { value: 600 }, time: { value: 0 }, mode: { value: 0 }, cam: { value: new THREE.Vector3() },
+  bg: { value: BG }, fog: { value: FOG }, half: { value: 600 }, time: { value: 0 }, mode: { value: 0 }, top: { value: new THREE.Color() }, roadK: { value: 1 }, cam: { value: new THREE.Vector3() },
   grid: { value: new THREE.Color() }, base: { value: new THREE.Color() }, water: { value: new THREE.Color() },
   road: { value: [new THREE.Color(), new THREE.Color(), new THREE.Color()] },
 };
@@ -88,7 +88,7 @@ function buildingMaterial(glyph) {
     side: THREE.DoubleSide,
     uniforms: {
       ...fogU(), uTime: U.time, uGlyph: { value: glyph }, uMode: U.mode, uCam: U.cam,
-      uRainBg: { value: 0.07 }, uNear: { value: new THREE.Vector2(35, 150) }, uBaseK: { value: 0 },
+      uRainBg: { value: 0.07 }, uNear: { value: new THREE.Vector2(35, 150) }, uBaseK: { value: 0 }, uRefl: { value: 0 }, uReflK: { value: 0.3 },
       uFace: { value: new THREE.Color() }, uFaceA: { value: 1 }, uEdge: { value: new THREE.Color() },
       uWidth: { value: 1.5 }, uHalo: { value: 0.4 }, uAdd: { value: 0 }, uEdgeK: { value: 1 }, uRain: { value: 0 },
       uSel: { value: -1 }, uSelCol: { value: new THREE.Color() }, uDpr: { value: 1 },
@@ -104,7 +104,7 @@ function buildingMaterial(glyph) {
       }`,
     fragmentShader: /* glsl */`
       ${COMMON}
-      uniform vec3 uFace, uEdge, uSelCol, uCam; uniform float uFaceA, uWidth, uHalo, uAdd, uSel, uDpr, uEdgeK, uRain, uTime, uMode, uRainBg, uBaseK; uniform vec2 uNear;
+      uniform vec3 uFace, uEdge, uSelCol, uCam; uniform float uFaceA, uWidth, uHalo, uAdd, uSel, uDpr, uEdgeK, uRain, uTime, uMode, uRainBg, uBaseK, uRefl, uReflK; uniform vec2 uNear;
       uniform sampler2D uGlyph;
       varying vec4 vEdge; varying float vBid; varying float vDist; varying float vY; varying vec2 vXZ; varying vec2 vData;
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -156,6 +156,8 @@ function buildingMaterial(glyph) {
           vec3 col = sel ? uSelCol : uEdge;
           if (sel) { rn = max(rn, rain(st, vEdge.w, hd) * 0.8); base *= 2.0; }
           vec3 c = col * (rn * (1.0 + hd) + base + sc) + vec3(0.85, 1.0, 0.9) * hd * rn * 0.6;
+          // 映り込み（地面の下にさかさに描いたもの）: 深いほど早く消え、ゆっくりゆらぐ＝データの水面
+          if (uRefl > 0.5) c *= uReflK * exp(-vY / 4.0) * (0.75 + 0.25 * sin(vXZ.x * 0.9 + uTime * 1.3) * sin(vXZ.y * 0.7 - uTime));
           gl_FragColor = vec4(c * (1.0 - f), 1.0);
           return;
         }
@@ -227,6 +229,7 @@ function groundMesh(half) {
       float grid(vec2 p, float step) { vec2 q = abs(fract(p / step - 0.5) - 0.5) * step / max(fwidth(p), vec2(1e-4)); return 1.0 - min(min(q.x, q.y), 1.0); }
       void main() {
         float g = grid(vXZ, 10.0) * 0.25 + grid(vXZ, 100.0) * 0.45;
+        if (uMode > 0.5) g = (grid(vXZ, 10.0) * 0.13 + grid(vXZ, 50.0) * 0.06) * (1.0 - smoothstep(6.0, 45.0, vDist)); // 格子は足もとだけ、うっすら
         vec3 c = uBase + uGrid * 0.55 * g;
         if (uMode > 1.5 && uMode < 2.5) { // スキャンの輪は地面も通る
           float R = mod(uTime * 28.0, 160.0), x = distance(vXZ, uCam.xz) - R;
@@ -235,7 +238,27 @@ function groundMesh(half) {
         gl_FragColor = vec4(mix(c, uBg, fogK(vDist, vXZ)), 1.0);
       }`,
   });
-  return new THREE.Mesh(g, m);
+  m.depthWrite = false; // 映り込み（地面の下）が見えるように
+  const mesh = new THREE.Mesh(g, m);
+  mesh.renderOrder = -1;
+  return mesh;
+}
+
+// ---------- 空（上は暗く、地平線は霧と同じ色: 地平線の線を見せない） ----------
+function skyMesh() {
+  const m = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, depthTest: false,
+    uniforms: { uBg: U.bg, uTop: U.top },
+    vertexShader: /* glsl */`
+      varying vec3 vP;
+      void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */`
+      uniform vec3 uBg, uTop; varying vec3 vP;
+      void main() { float h = normalize(vP).y; gl_FragColor = vec4(mix(uBg, uTop, smoothstep(0.0, 0.45, h)), 1.0); }`,
+  });
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 16), m);
+  mesh.renderOrder = -2; mesh.frustumCulled = false;
+  return mesh;
 }
 
 // ---------- 道・線路・高架（地面の上の光る帯） ----------
@@ -262,7 +285,7 @@ function roadMesh(roads) {
   g.setAttribute('aAcross', new THREE.Float32BufferAttribute(A, 3));
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-    uniforms: { ...fogU(), uRoad: U.road },
+    uniforms: { ...fogU(), uRoad: U.road, uRoadK: U.roadK },
     vertexShader: /* glsl */`
       attribute vec3 aAcross; uniform vec3 uRoad[3]; varying vec2 vA; varying vec3 vCol; varying float vDist; varying vec2 vXZ;
       void main() {
@@ -272,12 +295,13 @@ function roadMesh(roads) {
       }`,
     fragmentShader: /* glsl */`
       ${COMMON}
+      uniform float uRoadK;
       varying vec2 vA; varying vec3 vCol; varying float vDist; varying vec2 vXZ;
       void main() {
         float x = abs(vA.x) * vA.y;                     // 真ん中からの m
         float fw = max(fwidth(x), 1e-4);
         float core = 1.0 - smoothstep(0.12, 0.12 + fw * 1.5, x);   // 真ん中の細い線（遠くでも 1 画素は残る）
-        float a = max(core, 0.10) * (1.0 - fogK(vDist, vXZ));
+        float a = max(core, 0.10) * (1.0 - fogK(vDist, vXZ)) * uRoadK;
         gl_FragColor = vec4(vCol * (0.4 + 1.4 * core), a);
       }`,
   });
@@ -337,17 +361,30 @@ export function buildCity(pack) {
   const matSolid = buildingMaterial(glyph), matPass = buildingMaterial(glyph);
   const solidMesh = new THREE.Mesh(solid, matSolid), passMesh = new THREE.Mesh(pass, matPass);
   passMesh.renderOrder = 3;
-  group.add(groundMesh(pack.meta.half), waterMesh(pack.water), roadMesh(pack.roads), solidMesh, passMesh);
+  // 映り込み: 同じ形を上下さかさに。uniform は元の材質と同じものを使う（選んだ建物も映る）
+  const mirror = (geo, mat) => {
+    const m = new THREE.ShaderMaterial({ vertexShader: mat.vertexShader, fragmentShader: mat.fragmentShader, uniforms: { ...mat.uniforms, uRefl: { value: 1 }, uReflK: { value: 0.3 } } });
+    const mesh = new THREE.Mesh(geo, m); mesh.scale.y = -1; mesh.renderOrder = 1;
+    return mesh;
+  };
+  const reflSolid = mirror(solid, matSolid), reflPass = mirror(pass, matPass);
+  const sky = skyMesh();
+  group.add(sky, groundMesh(pack.meta.half), waterMesh(pack.water), roadMesh(pack.roads), reflSolid, reflPass, solidMesh, passMesh);
   return {
     group, solidMesh, passMesh, mats: [matSolid, matPass],
     setLook(look) {
       const P = PALS[look.pal];
       BG.set(P.bg); U.grid.value.set(P.grid); U.base.value.set(P.base); U.water.value.set(P.water);
       P.road.forEach((c, i) => U.road.value[i].set(c));
-      U.mode.value = look.mode;
+      U.mode.value = look.mode; U.top.value.set(P.top); U.roadK.value = look.mode > 0 ? 0.55 : 1;
       applyLook(matSolid, look, false); applyLook(matPass, look, true);
+      for (const [r, pass] of [[reflSolid, false], [reflPass, true]]) {
+        applyLook(r.material, look, pass);
+        r.material.uniforms.uReflK.value = look.refl ?? 0;
+        r.visible = look.mode > 0 && !!look.refl;
+      }
       return P;
     },
-    tick(t, e, n) { U.time.value = t; U.cam.value.set(e, 0, -n); },
+    tick(t, e, n) { U.time.value = t; U.cam.value.set(e, 0, -n); sky.position.set(e, 0, -n); },
   };
 }
