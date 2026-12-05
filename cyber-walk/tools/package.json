@@ -1,0 +1,8 @@
+{
+  "name": "cyber-walk-tools",
+  "private": true,
+  "description": "電脳の街を歩く: 段階A0 の手元の道具（データの下調べ・位置合わせ）。公開ページでは使わない",
+  "dependencies": {
+    "draco3d": "1.5.7"
+  }
+}

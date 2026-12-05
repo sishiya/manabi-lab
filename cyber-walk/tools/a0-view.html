@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A0 上から見る図（手元だけ）</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #070b18; color: #cfe3ff; font: 13px sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #info { position: absolute; left: 8px; top: 8px; background: #0b1226cc; padding: 8px 10px; border-radius: 6px; max-width: 360px; line-height: 1.5; }
+  #info b { color: #7fd8ff; }
+  .k { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="info">読みこみ中…</div>
+<script>
+// 段階A0 の確かめ用（公開しない。out/a0.json は Git に入らない）。ホイールで拡大、ドラッグで移動。
+'use strict';
+const cv = document.getElementById('cv'), cx = cv.getContext('2d');
+let D = null, scale = 0.7, ox = 0, oy = 0;
+fetch('out/a0.json').then(r => r.json()).then(d => { D = d; info(); draw(); });
+function info() {
+  const s = D.summary;
+  document.getElementById('info').innerHTML =
+    `<b>${s.station.name}</b> を原点に ±${s.half} m<br>` +
+    `PLATEAU LOD1 ${s.plateau.buildings} 棟（タイル ${s.leaves} 枚）／OSM の建物 ${s.osm.buildings}<br>` +
+    `<b>ずれ</b>（OSM と PLATEAU の建物 ${s.offset.pairs} 組）: 東 ${s.offset.dE_median} m・北 ${s.offset.dN_median} m（中央値）、重心の差 ${s.offset.dist_median} m（90% は ${s.offset.dist_p90} m 以内）<br>` +
+    `<b>地面</b>: 箱の底 ${s.ground.z0_median} m（楕円体高）／地理院 ${s.ground.gsi.elevation} m＋ジオイド ${s.geoid ?? s.ground.geoid} = ${s.ground.gsi_plus_geoid} m<br>` +
+    `<span class="k" style="background:#2fd0ff"></span>PLATEAU の屋根 <span class="k" style="background:#ffb347"></span>OSM の建物<br>` +
+    `<span class="k" style="background:#8090b0"></span>道 <span class="k" style="background:#ff5fd2"></span>線路 <span class="k" style="background:#ffe14d;height:5px"></span>橋・高架 <span class="k" style="background:#2a62c9"></span>水`;
+}
+function draw() {
+  if (!D) return;
+  const dpr = Math.min(devicePixelRatio, 2), W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.fillStyle = '#070b18'; cx.fillRect(0, 0, W, H);
+  const X = e => W / 2 + (e + ox) * scale, Y = n => H / 2 - (n + oy) * scale;
+  const line = (pts) => { cx.beginPath(); pts.forEach((p, i) => i ? cx.lineTo(X(p[0]), Y(p[1])) : cx.moveTo(X(p[0]), Y(p[1]))); };
+  // 格子 100 m
+  cx.strokeStyle = '#13203d'; cx.lineWidth = 1;
+  for (let g = -1000; g <= 1000; g += 100) { line([[g, -1000], [g, 1000]]); cx.stroke(); line([[-1000, g], [1000, g]]); cx.stroke(); }
+  cx.fillStyle = '#2a62c9aa'; for (const w of D.osm.water) { line(w); cx.fill(); }
+  // PLATEAU の屋根（高いほど明るく）
+  for (const b of D.bldgs) {
+    const t = Math.min(1, (b.z1 - b.z0) / 40);
+    cx.fillStyle = `rgba(47,208,255,${0.25 + 0.6 * t})`;
+    for (const tr of b.tri) { line(tr); cx.closePath(); cx.fill(); }
+  }
+  cx.strokeStyle = '#ffb347'; cx.lineWidth = 1.2;
+  for (const b of D.osm.buildings) { line(b.pts); cx.stroke(); }
+  for (const r of D.osm.roads) {
+    const rail = r.c === 'rail' || r.c === 'transit';
+    cx.strokeStyle = r.b === 'bridge' ? '#ffe14d' : rail ? '#ff5fd2' : '#8090b0';
+    cx.lineWidth = r.b === 'bridge' ? 3 : rail ? 2 : (/motorway|trunk|primary|secondary/.test(r.c) ? 2 : 1);
+    line(r.pts); cx.stroke();
+  }
+  // 原点（駅）と 100 m のものさし
+  cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(X(0), Y(0), 5, 0, 7); cx.fill();
+  cx.fillText(D.summary.station.name, X(0) + 8, Y(0) - 8);
+  cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(20, H - 20); cx.lineTo(20 + 100 * scale, H - 20); cx.stroke();
+  cx.fillText('100 m', 20, H - 26);
+}
+addEventListener('resize', draw);
+cv.addEventListener('wheel', e => { e.preventDefault(); scale *= e.deltaY < 0 ? 1.25 : 0.8; draw(); }, { passive: false });
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!drag) return; ox += (e.clientX - drag[0]) / scale; oy -= (e.clientY - drag[1]) / scale; drag = [e.clientX, e.clientY]; draw(); });
+cv.addEventListener('pointerup', () => { drag = null; });
+window.__a0 = { zoom(s, e = 0, n = 0) { scale = s; ox = -e; oy = -n; draw(); } };
+</script>
+</body>
+</html>
