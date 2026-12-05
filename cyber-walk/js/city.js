@@ -2,15 +2,24 @@
 // 座標: three の x = 東、y = 上、z = −北（m）。
 import * as THREE from 'three';
 
-export const LOOKS = {
-  // 光らせ方の3案（画面の中で切りかえる）
-  a: { name: '輪郭が光る', add: false, face: 0x0a1a3c, faceA: 1.0, width: 1.6, halo: 0.45, bloom: [0.7, 0.1, 0.7] },
-  b: { name: 'すける箱', add: true, face: 0x123a8a, faceA: 0.07, width: 1.0, halo: 0.08, edgeK: 0.3, bloom: [0.5, 0.1, 0.85] },
-  c: { name: '細い線', add: false, face: 0x040919, faceA: 1.0, width: 0.75, halo: 0.0, bloom: [0.45, 0.0, 0.8] },
+// 色の組（青い街・緑の街）。道・線路・高架の3色は凡例と同じ
+export const PALS = {
+  blue: { bg: 0x050a1a, edge: 0x4fd6ff, sel: 0xffe2a8, grid: 0x5aa0e8, base: 0x07101f, road: [0x3f8fd8, 0xff5fd2, 0xffc640], water: 0x0f3f8f, label: 0xa8e2ff },
+  green: { bg: 0x010603, edge: 0x3cff7e, sel: 0xf2ffe0, grid: 0x2fbf5c, base: 0x020a05, road: [0x1f9e4c, 0xb8ff3c, 0xfff27a], water: 0x0b3a22, label: 0x9dffbf },
 };
-export const BG = new THREE.Color(0x050a1a);
+// 光らせ方の3案（画面の中で切りかえる）。rain = 壁を流れ落ちる数字（その建物の測った高さと調べた年）
+export const LOOKS = {
+  a: { name: '青い輪郭', pal: 'blue', add: false, face: 0x0a1a3c, faceA: 1.0, width: 1.6, halo: 0.45, rain: 0, bloom: [0.7, 0.1, 0.7] },
+  m: { name: 'データの雨', pal: 'green', add: false, face: 0x02120a, faceA: 1.0, width: 1.0, halo: 0.15, rain: 1, bloom: [0.8, 0.15, 0.55] },
+  g: { name: 'すける雨', pal: 'green', add: true, face: 0x0c5a2a, faceA: 0.05, width: 0.9, halo: 0.05, edgeK: 0.35, rain: 0.7, bloom: [0.6, 0.15, 0.6] },
+};
+export const BG = new THREE.Color(PALS.blue.bg);
 const FOG = 380; // m（このあたりで紺に溶ける）
-const HALF = { value: 600 }; // 読みこんだ範囲の半分（m）。buildCity で街に合わせる
+const U = { // いくつもの材質で同じものを使う
+  bg: { value: BG }, fog: { value: FOG }, half: { value: 600 }, time: { value: 0 },
+  grid: { value: new THREE.Color() }, base: { value: new THREE.Color() }, water: { value: new THREE.Color() },
+  road: { value: [new THREE.Color(), new THREE.Color(), new THREE.Color()] },
+};
 
 const COMMON = /* glsl */`
   uniform vec3 uBg; uniform float uFog, uHalf;
@@ -20,73 +29,128 @@ const COMMON = /* glsl */`
     return max(1.0 - exp(-x * x), smoothstep(uHalf - 220.0, uHalf - 10.0, e));
   }
 `;
+const fogU = () => ({ uBg: U.bg, uFog: U.fog, uHalf: U.half });
+
+// ---------- 流れ落ちる文字（0〜9 . m /）。映画の文字は写さず、数字だけを自前で描く ----------
+const GLYPHS = '0123456789.m/';
+function glyphTexture() {
+  const W = 48, H = 64, cv = document.createElement('canvas');
+  cv.width = W * GLYPHS.length; cv.height = H;
+  const cx = cv.getContext('2d');
+  cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.font = `500 52px "IBM Plex Mono", "Consolas", monospace`;
+  [...GLYPHS].forEach((ch, i) => cx.fillText(ch, W * i + W / 2, H / 2 + 2));
+  const t = new THREE.CanvasTexture(cv);
+  t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;
+  return t;
+}
 
 // ---------- 建物 ----------
 function buildingGeometry(bldgs, pick) {
-  const P = [], E = [], B = [];
-  const push = (x, y, z, s, t, L, H, id) => { P.push(x, y, -z); E.push(s, t, L, H); B.push(id); };
+  const P = [], E = [], B = [], D = [];
+  const push = (x, y, z, s, t, L, H, id, d0, d1) => { P.push(x, y, -z); E.push(s, t, L, H); B.push(id); D.push(d0, d1); };
   bldgs.forEach((b, id) => {
     if (!pick(b)) return;
     const H = b.h > 0 ? b.h : b.z; // カードに出す測った高さ（measuredHeight）で箱を立てる
+    const h10 = Math.round(H * 10), yr = b.y || 0; // 壁を流れる数字のもと
     for (const r of b.r) {
       const n = r.length / 2;
+      let area = 0; // 輪の向き（左回りなら正）
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; area += r[i * 2] * r[j * 2 + 1] - r[j * 2] * r[i * 2 + 1]; }
       for (let i = 0; i < n; i++) {
-        const x0 = r[i * 2], y0 = r[i * 2 + 1], j = (i + 1) % n, x1 = r[j * 2], y1 = r[j * 2 + 1];
+        let x0 = r[i * 2], y0 = r[i * 2 + 1], j = (i + 1) % n, x1 = r[j * 2], y1 = r[j * 2 + 1];
+        if (area < 0) { [x0, x1] = [x1, x0]; [y0, y1] = [y1, y0]; } // 外から見て s が右へふえる向きにそろえる（数字が裏返らない）
         const L = Math.hypot(x1 - x0, y1 - y0);
         if (L < 0.05) continue;
         // 壁の四角 = 三角形2つ。(s, t) は壁の上の m（輪郭までの距離を画面の画素で測るため）
-        push(x0, 0, y0, 0, 0, L, H, id); push(x1, 0, y1, L, 0, L, H, id); push(x1, H, y1, L, H, L, H, id);
-        push(x0, 0, y0, 0, 0, L, H, id); push(x1, H, y1, L, H, L, H, id); push(x0, H, y0, 0, H, L, H, id);
+        push(x0, 0, y0, 0, 0, L, H, id, h10, yr); push(x1, 0, y1, L, 0, L, H, id, h10, yr); push(x1, H, y1, L, H, L, H, id, h10, yr);
+        push(x0, 0, y0, 0, 0, L, H, id, h10, yr); push(x1, H, y1, L, H, L, H, id, h10, yr); push(x0, H, y0, 0, H, L, H, id, h10, yr);
       }
     }
     for (let k = 0; k < b.t.length; k++) { // 屋根（輪郭は壁の上のふちが描く）
       const i = b.t[k];
-      push(b.p[i * 2], H, b.p[i * 2 + 1], 0, H, -1, H, id);
+      push(b.p[i * 2], H, b.p[i * 2 + 1], 0, H, -1, H, id, h10, yr);
     }
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   g.setAttribute('aEdge', new THREE.Float32BufferAttribute(E, 4));
   g.setAttribute('aBid', new THREE.Float32BufferAttribute(B, 1));
+  g.setAttribute('aData', new THREE.Float32BufferAttribute(D, 2));
   g.computeBoundingSphere();
   return g;
 }
 
-function buildingMaterial() {
+function buildingMaterial(glyph) {
   return new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
     uniforms: {
-      uBg: { value: BG }, uFog: { value: FOG }, uHalf: HALF,
-      uFace: { value: new THREE.Color() }, uFaceA: { value: 1 }, uEdge: { value: new THREE.Color(0x4fd6ff) },
-      uWidth: { value: 1.5 }, uHalo: { value: 0.4 }, uAdd: { value: 0 }, uEdgeK: { value: 1 },
-      uSel: { value: -1 }, uSelCol: { value: new THREE.Color(0xffe2a8) }, uDpr: { value: 1 },
+      ...fogU(), uTime: U.time, uGlyph: { value: glyph },
+      uFace: { value: new THREE.Color() }, uFaceA: { value: 1 }, uEdge: { value: new THREE.Color() },
+      uWidth: { value: 1.5 }, uHalo: { value: 0.4 }, uAdd: { value: 0 }, uEdgeK: { value: 1 }, uRain: { value: 0 },
+      uSel: { value: -1 }, uSelCol: { value: new THREE.Color() }, uDpr: { value: 1 },
     },
     vertexShader: /* glsl */`
-      attribute vec4 aEdge; attribute float aBid;
-      varying vec4 vEdge; varying float vBid; varying float vDist; varying float vY; varying vec2 vXZ;
+      attribute vec4 aEdge; attribute float aBid; attribute vec2 aData;
+      varying vec4 vEdge; varying float vBid; varying float vDist; varying float vY; varying vec2 vXZ; varying vec2 vData;
       void main() {
-        vEdge = aEdge; vBid = aBid; vY = position.y; vXZ = position.xz;
+        vEdge = aEdge; vBid = aBid; vY = position.y; vXZ = position.xz; vData = aData;
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         vDist = -mv.z;
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
       ${COMMON}
-      uniform vec3 uFace, uEdge, uSelCol; uniform float uFaceA, uWidth, uHalo, uAdd, uSel, uDpr, uEdgeK;
-      varying vec4 vEdge; varying float vBid; varying float vDist; varying float vY; varying vec2 vXZ;
+      uniform vec3 uFace, uEdge, uSelCol; uniform float uFaceA, uWidth, uHalo, uAdd, uSel, uDpr, uEdgeK, uRain, uTime;
+      uniform sampler2D uGlyph;
+      varying vec4 vEdge; varying float vBid; varying float vDist; varying float vY; varying vec2 vXZ; varying vec2 vData;
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      // 壁の上の数字の並び: 「12.3m/2023/」（その建物の測った高さと調べた年）をくり返す
+      float glyphIndex(float k) {
+        float H = vData.x, Y = vData.y;
+        if (k < 0.5) return mod(floor(H / 100.0), 10.0);
+        if (k < 1.5) return mod(floor(H / 10.0), 10.0);
+        if (k < 2.5) return 10.0;
+        if (k < 3.5) return mod(H, 10.0);
+        if (k < 4.5) return 11.0;
+        if (k < 5.5) return 12.0;
+        if (k < 9.5) return mod(floor(Y / pow(10.0, 9.0 - k)), 10.0);
+        return 12.0;
+      }
+      // 流れ落ちる数字（明るさ）。列ごとに速さがちがう
+      float rain(vec2 st, float rowsH, out float head) {
+        vec2 cell = vec2(0.6, 0.85);
+        vec2 cst = st / cell, c = floor(cst), lp = fract(cst);
+        float rows = floor(rowsH / cell.y);
+        float seed = hash(vec2(c.x + vBid * 7.31, vBid * 1.37));
+        float sp = 2.5 + 6.0 * seed;                       // 1 秒に何行おりるか
+        float span = rows + 16.0;
+        float hd = mod(uTime * sp + seed * 97.0, span);    // いまの頭（上から何行目）
+        float dd = hd - (rows - 1.0 - c.y);                // 頭が通ってから何行
+        float trail = (dd >= 0.0 && dd < 14.0) ? 1.0 - dd / 14.0 : 0.0;
+        head = (dd >= 0.0 && dd < 1.0) ? 1.0 : 0.0;
+        float k = mod(c.y + floor(seed * 11.0), 11.0);
+        vec2 uv = vec2((glyphIndex(k) + lp.x) / 13.0, lp.y);
+        float a = textureGrad(uGlyph, uv, dFdx(cst) / vec2(13.0, 1.0), dFdy(cst) / vec2(13.0, 1.0)).a;
+        return a * (0.07 + 0.93 * trail);                  // 頭が通っていない所もうすく見える
+      }
       void main() {
-        float edge = 0.0, halo = 0.0;
+        float edge = 0.0, halo = 0.0, rn = 0.0, head = 0.0;
         if (vEdge.z > 0.0) {
           vec2 st = vEdge.xy, fw = max(fwidth(st), vec2(1e-4));
           float d = min(min(st.x, vEdge.z - st.x) / fw.x, min(st.y, vEdge.w - st.y) / fw.y) / uDpr; // 画素（CSS px）
           edge = 1.0 - smoothstep(uWidth - 0.6, uWidth + 0.6, d);
           halo = uHalo * exp(-d / (uWidth * 4.0));
-          // 近くの壁だけ、2 m ごとのうすい目盛り（ものさし。階の線ではない）
-          vec2 q = abs(fract(st / 2.0 - 0.5) - 0.5) * 2.0 / fw;
-          float gl = 1.0 - min(min(q.x, q.y), 1.0);
-          vec2 q1 = abs(fract(st - 0.5) - 0.5) / fw;
-          float g1 = 1.0 - min(min(q1.x, q1.y), 1.0);
-          halo = max(halo, max(gl * 0.22 * (1.0 - smoothstep(8.0, 30.0, vDist)), g1 * 0.45 * (1.0 - smoothstep(2.0, 6.0, vDist)))); // とても近いと 1 m ごと
+          if (uRain > 0.0) {
+            rn = rain(st, vEdge.w, head) * uRain * (1.0 - smoothstep(35.0, 150.0, vDist));
+          } else {
+            // 近くの壁だけ、2 m ごとのうすい目盛り（ものさし。階の線ではない）
+            vec2 q = abs(fract(st / 2.0 - 0.5) - 0.5) * 2.0 / fw;
+            float gl = 1.0 - min(min(q.x, q.y), 1.0);
+            vec2 q1 = abs(fract(st - 0.5) - 0.5) / fw;
+            float g1 = 1.0 - min(min(q1.x, q1.y), 1.0);
+            halo = max(halo, max(gl * 0.22 * (1.0 - smoothstep(8.0, 30.0, vDist)), g1 * 0.45 * (1.0 - smoothstep(2.0, 6.0, vDist)))); // とても近いと 1 m ごと
+          }
         }
         bool sel = abs(vBid - uSel) < 0.5;
         vec3 ec = sel ? uSelCol : uEdge;
@@ -95,23 +159,30 @@ function buildingMaterial() {
         if (vEdge.z < 0.0) face *= 1.35; // 屋根は少し明るく
         float f = fogK(vDist, vXZ);
         float e = max(edge, halo) * (1.0 - f * 0.92);
+        vec3 rc = mix(ec, vec3(0.85, 1.0, 0.9), head * 0.7) * rn * (1.0 + head) * (1.0 - f);
         ec *= 1.0 + 0.7 * edge; // 線の芯は明るく（ブルームがここだけにじむ）
         if (uAdd > 0.5) {
-          gl_FragColor = vec4((face * uFaceA + ec * e * (sel ? 1.0 : uEdgeK)) * (1.0 - f), 1.0);
+          gl_FragColor = vec4((face * uFaceA + ec * e * (sel ? 1.0 : uEdgeK)) * (1.0 - f) + rc, 1.0);
         } else {
           vec3 c = mix(face, ec, e);
-          gl_FragColor = vec4(mix(c, uBg, f * (1.0 - e * 0.5)), 1.0);
+          gl_FragColor = vec4(mix(c, uBg, f * (1.0 - e * 0.5)) + rc, 1.0);
         }
       }`,
   });
 }
 
-export function applyLook(mat, look, always) {
-  const L = always ? LOOKS.b : look;
-  const u = mat.uniforms;
-  u.uFace.value.set(L.face); u.uFaceA.value = L.faceA; u.uWidth.value = look.width; u.uHalo.value = look.halo; u.uAdd.value = L.add ? 1 : 0; u.uEdgeK.value = L.edgeK ?? 1;
-  mat.transparent = L.add; mat.depthWrite = !L.add;
-  mat.blending = L.add ? THREE.AdditiveBlending : THREE.NormalBlending;
+// pass = 駅の箱（通りぬけられる）: いつも すける見た目
+function applyLook(mat, look, pass) {
+  const P = PALS[look.pal], u = mat.uniforms;
+  const add = pass || look.add;
+  u.uFace.value.set(pass ? (look.pal === 'green' ? 0x0c5a2a : 0x123a8a) : look.face);
+  u.uFaceA.value = pass ? 0.07 : look.faceA;
+  u.uWidth.value = look.width; u.uHalo.value = look.halo; u.uAdd.value = add ? 1 : 0;
+  u.uEdgeK.value = pass ? 0.3 : (look.edgeK ?? 1);
+  u.uRain.value = pass ? look.rain * 0.5 : look.rain;
+  u.uEdge.value.set(P.edge); u.uSelCol.value.set(P.sel);
+  mat.transparent = add; mat.depthWrite = !add;
+  mat.blending = add ? THREE.AdditiveBlending : THREE.NormalBlending;
   mat.needsUpdate = true;
 }
 
@@ -120,17 +191,18 @@ function groundMesh(half) {
   const g = new THREE.PlaneGeometry(half * 2 + 1200, half * 2 + 1200);
   g.rotateX(-Math.PI / 2);
   const m = new THREE.ShaderMaterial({
-    uniforms: { uBg: { value: BG }, uFog: { value: FOG }, uHalf: HALF },
+    uniforms: { ...fogU(), uGrid: U.grid, uBase: U.base },
     vertexShader: /* glsl */`
       varying vec2 vXZ; varying float vDist;
       void main() { vXZ = position.xz; vec4 mv = modelViewMatrix * vec4(position, 1.0); vDist = -mv.z; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: /* glsl */`
       ${COMMON}
+      uniform vec3 uGrid, uBase;
       varying vec2 vXZ; varying float vDist;
       float grid(vec2 p, float step) { vec2 q = abs(fract(p / step - 0.5) - 0.5) * step / max(fwidth(p), vec2(1e-4)); return 1.0 - min(min(q.x, q.y), 1.0); }
       void main() {
         float g = grid(vXZ, 10.0) * 0.25 + grid(vXZ, 100.0) * 0.45;
-        vec3 c = vec3(0.025, 0.05, 0.11) + vec3(0.12, 0.35, 0.7) * g;
+        vec3 c = uBase + uGrid * 0.55 * g;
         gl_FragColor = vec4(mix(c, uBg, fogK(vDist, vXZ)), 1.0);
       }`,
   });
@@ -139,13 +211,12 @@ function groundMesh(half) {
 
 // ---------- 道・線路・高架（地面の上の光る帯） ----------
 const ROAD_W = { motorway: 12, trunk: 11, primary: 10, secondary: 9, tertiary: 8, minor: 5.5, service: 4, track: 3, path: 2.2, rail: 3, transit: 3 };
-const KIND_COL = [new THREE.Color(0x3f8fd8), new THREE.Color(0xff5fd2), new THREE.Color(0xffc640)]; // 道・線路・高架
 function roadMesh(roads) {
-  const P = [], A = [], C = [];
+  const P = [], A = [];
   for (const r of roads) {
     const rail = r.c === 'rail' || r.c === 'transit';
-    const kind = r.b === 'bridge' ? 2 : rail ? 1 : 0;
-    const w = (ROAD_W[r.c] ?? 4) / 2, y = 0.02 + kind * 0.01, col = KIND_COL[kind];
+    const kind = r.b === 'bridge' ? 2 : rail ? 1 : 0; // 道・線路・高架
+    const w = (ROAD_W[r.c] ?? 4) / 2, y = 0.02 + kind * 0.01;
     const p = r.p, n = p.length / 2;
     for (let i = 0; i < n - 1; i++) {
       let x0 = p[i * 2], z0 = -p[i * 2 + 1], x1 = p[i * 2 + 2], z1 = -p[i * 2 + 3];
@@ -154,19 +225,22 @@ function roadMesh(roads) {
       const ex = ux * w * 0.5, ez = uz * w * 0.5; // つなぎ目のすきまを埋める
       x0 -= ex; z0 -= ez; x1 += ex; z1 += ez;
       const q = [[x0 + nx, z0 + nz, 1], [x0 - nx, z0 - nz, -1], [x1 - nx, z1 - nz, -1], [x0 + nx, z0 + nz, 1], [x1 - nx, z1 - nz, -1], [x1 + nx, z1 + nz, 1]];
-      for (const [x, z, a] of q) { P.push(x, y, z); A.push(a, w); C.push(col.r, col.g, col.b); }
+      for (const [x, z, a] of q) { P.push(x, y, z); A.push(a, w, kind); }
     }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-  g.setAttribute('aAcross', new THREE.Float32BufferAttribute(A, 2));
-  g.setAttribute('aCol', new THREE.Float32BufferAttribute(C, 3));
+  g.setAttribute('aAcross', new THREE.Float32BufferAttribute(A, 3));
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-    uniforms: { uBg: { value: BG }, uFog: { value: FOG }, uHalf: HALF },
+    uniforms: { ...fogU(), uRoad: U.road },
     vertexShader: /* glsl */`
-      attribute vec2 aAcross; attribute vec3 aCol; varying vec2 vA; varying vec3 vCol; varying float vDist; varying vec2 vXZ;
-      void main() { vXZ = position.xz; vA = aAcross; vCol = aCol; vec4 mv = modelViewMatrix * vec4(position, 1.0); vDist = -mv.z; gl_Position = projectionMatrix * mv; }`,
+      attribute vec3 aAcross; uniform vec3 uRoad[3]; varying vec2 vA; varying vec3 vCol; varying float vDist; varying vec2 vXZ;
+      void main() {
+        vXZ = position.xz; vA = aAcross.xy;
+        vCol = aAcross.z < 0.5 ? uRoad[0] : aAcross.z < 1.5 ? uRoad[1] : uRoad[2];
+        vec4 mv = modelViewMatrix * vec4(position, 1.0); vDist = -mv.z; gl_Position = projectionMatrix * mv;
+      }`,
     fragmentShader: /* glsl */`
       ${COMMON}
       varying vec2 vA; varying vec3 vCol; varying float vDist; varying vec2 vXZ;
@@ -174,9 +248,7 @@ function roadMesh(roads) {
         float x = abs(vA.x) * vA.y;                     // 真ん中からの m
         float fw = max(fwidth(x), 1e-4);
         float core = 1.0 - smoothstep(0.12, 0.12 + fw * 1.5, x);   // 真ん中の細い線（遠くでも 1 画素は残る）
-        float side = 1.0 - smoothstep(vA.y - fw * 1.5, vA.y, x);   // 帯の両ふち
-        float fill = 0.10;
-        float a = max(core, max(side * 0.0, fill)) * (1.0 - fogK(vDist, vXZ));
+        float a = max(core, 0.10) * (1.0 - fogK(vDist, vXZ));
         gl_FragColor = vec4(vCol * (0.4 + 1.4 * core), a);
       }`,
   });
@@ -196,7 +268,7 @@ function waterMesh(water) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { uBg: { value: BG }, uFog: { value: FOG }, uHalf: HALF, uCol: { value: new THREE.Color(0x0f3f8f) } },
+    uniforms: { ...fogU(), uCol: U.water },
     vertexShader: /* glsl */`
       varying float vDist; varying vec2 vXZ;
       void main() { vXZ = position.xz; vec4 mv = modelViewMatrix * vec4(position, 1.0); vDist = -mv.z; gl_Position = projectionMatrix * mv; }`,
@@ -210,14 +282,14 @@ function waterMesh(water) {
   return mesh;
 }
 
-// ---------- 浮かぶ文字（駅の名前） ----------
+// ---------- 浮かぶ文字（駅の名前）。色は材質の色でかける ----------
 export function label(text, h = 9) {
   const cv = document.createElement('canvas'), cx = cv.getContext('2d');
   const fs = 64, font = `700 ${fs}px "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif`;
   cx.font = font; const w = Math.ceil(cx.measureText(text).width) + 48;
   cv.width = w; cv.height = fs + 40;
   cx.font = font; cx.textBaseline = 'middle'; cx.textAlign = 'center';
-  cx.shadowColor = '#2a9fd8'; cx.shadowBlur = 14; cx.fillStyle = '#a8e2ff';
+  cx.shadowColor = '#ffffff'; cx.shadowBlur = 14; cx.fillStyle = '#ffffff';
   cx.fillText(text, w / 2, cv.height / 2);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false }));
@@ -228,13 +300,24 @@ export function label(text, h = 9) {
 
 // ---------- まとめ ----------
 export function buildCity(pack) {
-  HALF.value = pack.meta.half;
+  U.half.value = pack.meta.half;
+  const glyph = glyphTexture();
   const group = new THREE.Group();
   const solid = buildingGeometry(pack.bldgs, b => !b.pass);
   const pass = buildingGeometry(pack.bldgs, b => b.pass);
-  const matSolid = buildingMaterial(), matPass = buildingMaterial();
+  const matSolid = buildingMaterial(glyph), matPass = buildingMaterial(glyph);
   const solidMesh = new THREE.Mesh(solid, matSolid), passMesh = new THREE.Mesh(pass, matPass);
   passMesh.renderOrder = 3;
   group.add(groundMesh(pack.meta.half), waterMesh(pack.water), roadMesh(pack.roads), solidMesh, passMesh);
-  return { group, solidMesh, passMesh, mats: [matSolid, matPass] };
+  return {
+    group, solidMesh, passMesh, mats: [matSolid, matPass],
+    setLook(look) {
+      const P = PALS[look.pal];
+      BG.set(P.bg); U.grid.value.set(P.grid); U.base.value.set(P.base); U.water.value.set(P.water);
+      P.road.forEach((c, i) => U.road.value[i].set(c));
+      applyLook(matSolid, look, false); applyLook(matPass, look, true);
+      return P;
+    },
+    tick(t) { U.time.value = t; },
+  };
 }

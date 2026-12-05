@@ -4,7 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildCity, applyLook, LOOKS, BG, label } from './city.js';
+import { buildCity, LOOKS, BG, label } from './city.js';
 import { Walls, Walker, EYE, REAL, KEYS } from './walk.js';
 
 const $ = id => document.getElementById(id);
@@ -39,8 +39,9 @@ scene.add(city.group);
 for (const m of city.mats) m.uniforms.uDpr.value = DPR;
 
 const station = pack.bldgs.find(b => b.pass && b.n === M.name + '駅') || pack.bldgs.find(b => b.pass);
+let nameSprite = null;
 if (station) {
-  const s = label(station.n, 7);
+  const s = nameSprite = label(station.n, 7);
   const look = M.start.look || [0, 0];
   s.position.set(look[0], (station.h || station.z) + 7, -look[1]);
   scene.add(s);
@@ -68,8 +69,10 @@ function resize() {
 let lookKey = 'a';
 function setLook(k) {
   lookKey = k; const L = LOOKS[k];
-  applyLook(city.mats[0], L, false);
-  applyLook(city.mats[1], L, true); // 駅の箱はいつも すける箱（通りぬけられる）
+  const P = city.setLook(L); // 駅の箱はいつも すける見た目（通りぬけられる）
+  renderer.setClearColor(BG);
+  if (nameSprite) nameSprite.material.color.set(P.label);
+  P.road.forEach((c, i) => document.documentElement.style.setProperty('--k' + i, '#' + c.toString(16).padStart(6, '0'))); // 凡例の色
   [bloom.strength, bloom.radius, bloom.threshold] = L.bloom;
   for (const b of $('look').children) b.classList.toggle('on', b.dataset.k === k);
   dirty = true; kick();
@@ -175,7 +178,7 @@ $('aboutBtn').addEventListener('click', () => openAbout(false));
 $('srcBtn').addEventListener('click', () => openAbout(true));
 
 // ---------- 描く（変わったときだけ） ----------
-let dirty = true, running = false, last = 0, paused = false;
+let dirty = true, running = false, last = 0, paused = false, lastDraw = 0;
 function kick() { if (!running && !paused) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
 function frame(now) {
   if (paused) { running = false; return; }
@@ -186,8 +189,12 @@ function frame(now) {
   if (r.arrived || r.blocked || r.edge || !me.target) marker.visible = false;
   if (marker.visible) { const k = 1 + 0.15 * Math.sin(now / 150); marker.scale.set(k, 1, k); }
   if (statusT > 0) { statusT -= dt; if (statusT <= 0) $('status').textContent = ''; }
-  const anim = me.moving || marker.visible || statusT > 0;
-  if (r.moved || me.moving || marker.visible || dirty) {
+  // 数字の雨は動きつづける。そのときだけ 1 秒 30 コマにおさえて描く（電池）
+  const rain = LOOKS[lookKey].rain > 0;
+  const anim = me.moving || marker.visible || statusT > 0 || rain;
+  const due = now - lastDraw > 32;
+  if (r.moved || me.moving || marker.visible || dirty || (rain && due)) {
+    lastDraw = now; city.tick(now / 1000);
     camera.position.set(me.e, EYE, -me.n);
     camera.rotation.set(me.pitch, me.yaw, 0);
     composer.render();

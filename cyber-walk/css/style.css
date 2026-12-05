@@ -1,6 +1,6 @@
 :root {
   --bg: #050a1a; --ink: #d4e6ff; --dim: #7f95bd; --cyan: #4fd6ff; --panel: #0a1430d9; --line: #1d3566;
-  --gap: 8px; --gap2: 12px;
+  --gap: 8px; --gap2: 12px; --k0: #3f8fd8; --k1: #ff5fd2; --k2: #ffc640;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden;
