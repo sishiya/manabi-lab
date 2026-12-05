@@ -60,5 +60,7 @@ function luxWord(lx) {
   if (lx < 300) return '部屋の明かりくらい';
   if (lx < 3000) return '曇りの昼くらい';
   if (lx < 30000) return '明るい曇りの昼くらい';
-  return '晴れの昼くらい';
+  if (lx < 1.5e5) return '晴れの昼くらい';
+  const n = lx / 1e5;
+  return `晴れの昼の ${n >= 10 ? Number(n.toPrecision(2)).toLocaleString('ja-JP') : n.toFixed(1)} 倍`;
 }

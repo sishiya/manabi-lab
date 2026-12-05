@@ -21,11 +21,24 @@
   </section>
 
   <section id="ctl">
-    <div class="group">
+    <div id="mode" class="seg" role="group" aria-label="入れかえるもの">
+      <button data-m="moon" class="on">月を入れかえる</button><button data-m="sun">太陽を入れかえる</button>
+    </div>
+    <div class="group" data-for="moon">
       <h2>月のかわりに置く</h2>
       <div id="pick" class="chips"></div>
     </div>
-    <div class="group">
+    <div class="group" data-for="sun" hidden>
+      <h2>太陽のかわりに置く</h2>
+      <div id="pickS" class="chips"></div>
+    </div>
+    <div class="group" data-for="sun" hidden>
+      <h2>地球からの距離</h2>
+      <div id="dist" class="seg">
+        <button data-d="same" class="on">いまと同じ 1 au</button><button data-d="warm">同じあたたかさ</button>
+      </div>
+    </div>
+    <div class="group" data-for="moon">
       <h2>満ち欠け <span id="phTxt" class="val"></span></h2>
       <input id="ph" type="range" min="0" max="1" step="0.005" value="0.5" aria-label="満ち欠け">
       <div class="ends"><span>新月</span><span>満月</span><span>新月</span></div>
@@ -37,7 +50,21 @@
       </div>
     </div>
 
-    <details>
+    <details data-for="sun" hidden>
+      <summary>どう計算しているか（太陽）</summary>
+      <ul>
+        <li><b>距離</b>: 「いまと同じ」は 1 au（1.5 億 km）。「同じあたたかさ」は地球に届く光（全部の波長）がいまと同じになる距離 = √（星の明るさ）au。</li>
+        <li><b>空での大きさ</b>: 星の半径と距離から角度を出します（太陽は約 0.53°）。ブラックホールは事象の地平線（半径 約 3 km）の大きさで、光らないので見えません。</li>
+        <li><b>昼の明るさ</b>: 星の見かけの明るさの観測（V 等級。目の感じ方に近い）と距離から、目に見える光をいまの太陽とくらべます。黒体の式で出すと、赤い星は表面の分子が光を吸うぶんを入れられず明るすぎます（プロキシマで約 7 倍）。赤い星は光の多くが赤外線、熱い星は紫外線なので、同じあたたかさでも暗く見えます。地面のルクスは、いまの太陽が高さ 16° のときの約 2 万ルクスにこの比をかけた目安です。</li>
+        <li><b>1年</b>: ケプラーの第3法則。星と地球の重さの合計で回ります。</li>
+        <li><b>地球の温度</b>: 温室効果を入れない「ならし温度」= [ 届く光 ×（1 − 0.306）÷ 4σ ]<sup>1/4</sup>（0.306 は地球が光をはね返す割合）。いまの地球は −19℃ で、温室効果で約 +33℃ 上がって 15℃ くらい。ほかの星のときの温室効果は計算していないので、海が沸く・凍るは目安です。地球の中から出てくる熱（約 0.09 W/m²）も足しています（光のないブラックホールでは、これだけで決まります）。光をはね返す割合は星の色で変わる（赤い光は氷や雪に吸われやすい）はずですが、同じとしました。</li>
+        <li><b>色</b>: 星の黒体の光に、空気を通る減り方（レイリー散乱。高さ 16° なので空気 3.6 倍ぶん）をかけて星の円盤の色、さらに散らばりやすさ（波長の −4 乗）をかけて空の色にし（地平線は、何度も散らばって白っぽくなるのを −1.3 乗で近似した目安）、色合わせ関数（Wyman ほか 2013 の式）で画面の色にしました。チリや雲は入れていません。空の明るさは「月を入れかえる」と同じ決め方で、色あいだけを変えています。色は「ふつうの昼の光を白としたとき」のもので、その星の下で暮らせば目が慣れて、もっと白っぽく感じるはずです。</li>
+        <li><b>星の値</b>: <span id="starNotes"></span></li>
+        <li>計算していないこと: 星の紫外線やフレア、地球の大気が逃げるか、とけた地球が蒸発する速さ、潮で自転がそろうか、月や惑星の動き。</li>
+      </ul>
+    </details>
+
+    <details data-for="moon">
       <summary>どう計算しているか</summary>
       <ul>
         <li>相手は、いまの月と同じ <b>38.44 万 km</b> に置き、円い軌道で回るとしています。</li>
@@ -62,6 +89,8 @@
         <li>土星の環の半径: <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html" target="_blank" rel="noopener">NASA Saturnian Rings Fact Sheet</a></li>
         <li>裏から見た環（厚い B 環が暗い）: <a href="https://science.nasa.gov/photojournal/dark-moons-dark-rings" target="_blank" rel="noopener">NASA/JPL Cassini「Dark Moons, Dark Rings」（PIA18360）</a></li>
         <li>つりあいの潮: <a href="https://farside.ph.utexas.edu/teaching/336k/Newton/node112.html" target="_blank" rel="noopener">Fitzpatrick, Newtonian Dynamics（潮）</a></li>
+        <li>星の値: シリウスA・B の重さ <a href="https://arxiv.org/abs/1703.10625" target="_blank" rel="noopener">Bond ほか 2017</a>／リゲル <a href="https://arxiv.org/abs/1201.0843" target="_blank" rel="noopener">Moravveji ほか 2012</a>／ベテルギウス <a href="https://arxiv.org/abs/2006.09837" target="_blank" rel="noopener">Joyce ほか 2020</a>／エリダヌス座イプシロン <a href="https://arxiv.org/abs/1112.0447" target="_blank" rel="noopener">Baines・Armstrong 2012</a> ほか／プロキシマの重さ <a href="https://arxiv.org/abs/1611.03495" target="_blank" rel="noopener">Kervella ほか 2017</a>／シリウスの半径 Davis ほか 2011／見かけの明るさ（V 等級）と距離は SIMBAD の値（プロキシマ・シリウスの半径と温度の幅は「どう計算しているか」に）</li>
+        <li>色合わせ関数の式: <a href="https://research.nvidia.com/labs/rtr/publication/wyman2013simple/" target="_blank" rel="noopener">Wyman・Sloan・Shirley 2013（JCGT）</a></li>
         <li>ロシュ限界（流体の近似）: Roche 1849（<a href="https://www.astro.umd.edu/~dphamil/ASTR630/handouts/RocheLimit.pdf" target="_blank" rel="noopener">Hamilton の講義資料</a>で確かめた）</li>
       </ul>
       <h3>使っているもの</h3>
@@ -73,4 +102,6 @@
 <script src="js/bodies.js"></script>
 <script src="js/physics.js"></script>
 <script src="js/draw.js"></script>
+<script src="js/stars.js"></script>
+<script src="js/stardraw.js"></script>
 <script src="js/main.js"></script>

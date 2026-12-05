@@ -62,33 +62,36 @@ function drawScene(g, w, h, st) {
   if (sa > 0) for (const [x, y, r, tw] of STARS) { g.globalAlpha = sa * (0.35 + 0.65 * tw); g.fillStyle = '#e8eef8'; g.fillRect(x * w, y * sky, r, r); }
   g.globalAlpha = 1;
   if (hy >= h - 2) { drawBody(g, cx, cy, R, b, c, ph, t, st.night); return; }   // 水平線が見えない
-  // 海
-  const sea = mix([8, 13, 26], [46, 84, 120], t);
-  g.fillStyle = rgb(sea); g.fillRect(0, hy, w, h - hy);
   // 海に映る光の道（明るいほうの下に。太陽が出ていれば太陽の下）
-  const path = (x, bw, a, col) => {
+  const bodyLux = c.luxFull * ph.k, paths = [];
+  if (sun.alt > -0.3) paths.push({ x: sx, bw: Math.max(10, 0.6 * ppd), a: Math.min(0.85, 0.3 + 0.1 * sun.alt), col: sun.alt < 6 ? '#ffd9a0' : '#fff6e0' });
+  else if (bodyLux > 0.05 * sun.lux && (t > 0.02 || c.bright * ph.k > 0.3)) paths.push({ x: cx, bw: Math.max(6, R * 1.2), a: Math.min(0.7, 0.15 + t), col: '#f2ead0' });
+  drawShore(g, w, h, hy, up, t, paths);
+  // 星（入れかえた相手）
+  drawBody(g, cx, cy, R, b, c, ph, t, st.night);
+}
+
+// 海・光の道・水平線・岬と灯台・浜と人（大きさの目安）。sea: 海の昼の色（空の色に合わせるとき）
+function drawShore(g, w, h, hy, up, t, paths, seaDay = [46, 84, 120], landDay = [40, 52, 64]) {
+  const sea = mix([8, 13, 26], seaDay, t);
+  g.fillStyle = rgb(sea); g.fillRect(0, hy, w, h - hy);
+  for (const p of paths) {
     for (let y = hy + 2; y < h; y += 3) {
-      const q = (y - hy) / (h - hy), ww = bw * (0.6 + q * 1.6) * (0.7 + 0.3 * Math.sin(y * 1.7));
-      g.globalAlpha = a * (1 - q * 0.5); g.fillStyle = col; g.fillRect(x - ww / 2, y, ww, 1);
+      const q = (y - hy) / (h - hy), ww = p.bw * (0.6 + q * 1.6) * (0.7 + 0.3 * Math.sin(y * 1.7));
+      g.globalAlpha = p.a * (1 - q * 0.5); g.fillStyle = p.col; g.fillRect(p.x - ww / 2, y, ww, 1);
     }
     g.globalAlpha = 1;
-  };
-  const bodyLux = c.luxFull * ph.k;
-  if (sun.alt > -0.3) path(sx, Math.max(10, 0.6 * ppd), Math.min(0.85, 0.3 + 0.1 * sun.alt), sun.alt < 6 ? '#ffd9a0' : '#fff6e0');
-  else if (bodyLux > 0.05 * sun.lux && (t > 0.02 || c.bright * ph.k > 0.3)) path(cx, Math.max(6, R * 1.2), Math.min(0.7, 0.15 + t), '#f2ead0');
-  // 水平線・岬と灯台・浜と人（大きさの目安）
+  }
   g.strokeStyle = 'rgba(200,215,230,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, hy + .5); g.lineTo(w, hy + .5); g.stroke();
-  const land = mix([10, 14, 24], [40, 52, 64], t);
+  const land = mix([10, 14, 24], landDay, t);
   g.fillStyle = rgb(land);
   g.beginPath(); g.moveTo(w * 0.72, hy); g.quadraticCurveTo(w * 0.84, hy - 10, w, hy - 16); g.lineTo(w, hy); g.fill();
   const lx0 = w * 0.9; g.fillRect(lx0 - 2, hy - 30, 4, 18); g.fillStyle = '#ffe9a8'; g.fillRect(lx0 - 2, hy - 33, 4, 3);
   g.fillStyle = rgb(land);
   if (up < 1) {
-  g.beginPath(); g.moveTo(0, h); g.lineTo(0, h - h * 0.1); g.quadraticCurveTo(w * 0.3, h - h * 0.16, w * 0.55, h - h * 0.07); g.lineTo(w * 0.55, h); g.fill();
-  const px = w * 0.16, py = h - h * 0.125; g.fillRect(px - 2.5, py - 20, 5, 14); g.beginPath(); g.arc(px, py - 24, 3.5, 0, 7); g.fill(); g.fillRect(px - 2.5, py - 7, 2, 8); g.fillRect(px + .5, py - 7, 2, 8);
+    g.beginPath(); g.moveTo(0, h); g.lineTo(0, h - h * 0.1); g.quadraticCurveTo(w * 0.3, h - h * 0.16, w * 0.55, h - h * 0.07); g.lineTo(w * 0.55, h); g.fill();
+    const px = w * 0.16, py = h - h * 0.125; g.fillRect(px - 2.5, py - 20, 5, 14); g.beginPath(); g.arc(px, py - 24, 3.5, 0, 7); g.fill(); g.fillRect(px - 2.5, py - 7, 2, 8); g.fillRect(px + .5, py - 7, 2, 8);
   }
-  // 星（入れかえた相手）
-  drawBody(g, cx, cy, R, b, c, ph, t, st.night);
 }
 
 // いまの画面（空だけの段階）を写した模様。画面の画素の大きさに合わせる
