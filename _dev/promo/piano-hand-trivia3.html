@@ -20,15 +20,19 @@
 // Häger-Ross & Schieber 2000（J. Neurosci.、要旨）: 1本ずつ動かしても、ほかの指もつられる。いちばん独立は親指・人さし指・小指、
 // いちばんつられるのは中指と薬指（10人）。値は読めていないので、絵は「大・小」の段だけ。
 // 深指屈筋は人さし指への腱だけ早く分かれる（Loyola Gross Anatomy Dissector）。わけは筋肉だけではない（要旨の3つ）ので「わけの1つ」。
+// 2026-12-05 に確かめ直した: 要旨 "10 right-handed subjects"・"thumb, index finger, and little finger typically were more highly individuated than … middle or ring"・
+//   わけは "passive mechanical connections"・"multitendoned finger muscles"・"distributed neural control"。深指屈筋は1つの筋肉から4本の腱（Wikipedia）、
+//   人さし指の部分は別の筋腹のことが多い（Wikipedia、Platzer 2004）。「中・薬・小でほとんど1つの筋肉」は出どころで確かめられず、言わない。
+//   からだの話なので声は入れない（字幕だけ。trivia/README「声」）
 const DUR = 30;
 const subs = [
-  { a: 0.0, b: 3.0, ja: '指は、1本ずつは動かせません', en: 'You can’t really move your fingers one at a time', noBurn: true },
+  { a: 0.0, b: 3.0, ja: '1本だけ動かしたつもりでも', en: 'Even when you try to move just one finger', noBurn: true },
   { a: 3.0, b: 7.0, ja: '手をパーにして\n[薬指だけ]曲げてみて', en: 'Spread your hand\nand bend just your ring finger' },
-  { a: 7.0, b: 13.0, ja: '1本だけ動かすつもりでも、ほかの指もいっしょに動く\nいちばんつられるのは[中指と薬指]', en: 'Try to move one, and others move too.\nThe middle and ring fingers get dragged the most' },
-  { a: 13.0, b: 17.0, ja: 'わけの1つ：指先を曲げる筋肉は\n中指・薬指・小指で、[ほとんど1つ]', en: 'One reason: the muscle that bends the fingertips\nis nearly one muscle for the middle, ring and little fingers' },
+  { a: 7.0, b: 13.0, ja: 'ほかの指も、いっしょに動く\nいちばんつられるのは\n[中指と薬指]', en: 'Other fingers move too.\nThe middle and ring fingers get dragged the most' },
+  { a: 13.0, b: 17.0, ja: 'わけの1つ\n指先を曲げる筋肉は\n1つの筋肉から[4本の腱]', en: 'One reason: the muscle that bends the fingertips\nis one muscle with four tendons' },
   { a: 17.0, b: 21.0, ja: '人さし指の腱だけ\n[早く分かれている]', en: 'Only the index finger’s tendon\nsplits off early' },
-  { a: 21.0, b: 26.0, ja: 'ピアノで薬指を練習するのは\nこの“[つながり]”とのたたかい', en: 'Training the ring finger at the piano\nis a fight against this link' },
-  { a: 26.0, b: 30.0, ja: 'だから、指は1本ずつは動かせない', en: 'That’s why fingers don’t move one at a time' },
+  { a: 21.0, b: 26.0, ja: 'ピアノで薬指の練習は\n“[つながり]”とのたたかい', en: 'Training the ring finger at the piano\nis a fight against this link' },
+  { a: 26.0, b: 30.0, ja: 'だから、ほかの指も\n[つられて]動く', en: 'That’s why the other fingers\nget dragged along' },
 ];
 const cues = [
   { t: 0.05, type: 'pop' }, { t: 1.0, type: 'buzz' }, { t: 3.0, type: 'whoosh' }, { t: 4.5, type: 'pop' }, { t: 7.0, type: 'whoosh' }, { t: 8.0, type: 'rise' },
@@ -152,7 +156,7 @@ function draw(g, t) {
   // 0〜3: フック
   if (t < 3.0) {
     g.save(); g.globalAlpha = fade(t, -1, 3, 0.3); hand(g, PW / 2, W0, S); g.restore();
-    TK.hook(g, t, 0.0, 3.0, '指は [1本ずつ]\n動かせない', { y: 300, size: 120 });
+    TK.hook(g, t, 0.0, 3.0, '[薬指だけ]\n曲げられる？', { y: 300, size: 120 });
   }
   // 3〜7: やってみて（薬指が曲がり、つられて中指・小指も少し）
   if (t >= 3.0 && t < 7.0) {
@@ -180,10 +184,10 @@ function draw(g, t) {
     forearm(g, k1, k2);
     TIPS.forEach(([x, y], i) => PL.label(g, NAMES[i], x + [-30, 0, 20, 60][i], y - 58, 38, { color: TK.C.sub }));
     PL.leader(g, 742, 880, 830, 820); PL.label(g, '前腕', 845, 820, 44, { align: 'left', color: TK.C.sub });
-    if (k1 > 0) { g.save(); g.globalAlpha *= k1; PL.leader(g, 672, 1000, 790, 1060, PL.RED); PL.label(g, 'ほぼ1つの筋肉', 1050, 1060, 40, { align: 'right', color: PL.RED }); g.restore(); }
+    if (k1 > 0) { g.save(); g.globalAlpha *= k1; PL.leader(g, 680, 800, 790, 735, PL.RED); PL.label(g, '1つの筋肉から腱', 800, 700, 36, { color: PL.RED }); g.restore(); }
     if (t > 17.2) { g.save(); g.globalAlpha *= k2; PL.leader(g, 442, 724, 300, 780, '#2f5f7a'); PL.label(g, '早く分かれる', 190, 820, 40, { color: '#2f5f7a' }); g.restore(); }
     g.restore();
-    TK.note(g, t, 13.6, 21, '指先を曲げる筋肉（深指屈筋）の模式。色ぬり・形はかんたんにしています\nつられるわけは、ほかにも（指どうしのつながり・脳の動かし方）', { size: 30, y: 1150 });
+    TK.note(g, t, 13.6, 21, '深指屈筋の模式（形はかんたんに）\nわけはほかにも（指どうしのつながり・脳）', { size: 30, y: 1150 });
   }
   // 21〜26: 鍵盤を薬指で押す
   if (t >= 21.0 && t < 26.0) {
@@ -197,12 +201,12 @@ function draw(g, t) {
   // 26〜30: 最初の手
   if (t >= 26.0) {
     hand(g, PW / 2, W0, S);
-    PL.label(g, '指は 1本ずつ 動かせない', PW / 2, 300, 72);
-    TK.note(g, t, 26.4, 30, '出どころ: Häger-Ross & Schieber (2000) J. Neurosci. 20:8542\nLoyola Univ. Chicago Gross Anatomy Dissector「Flexor digitorum profundus」', { size: 30, y: 1150 });
+    PL.label(g, 'ほかの指も [つられて] 動く', PW / 2, 300, 72);
+    TK.note(g, t, 26.4, 30, '出どころ: Häger-Ross & Schieber (2000)\nJ. Neurosci. 20:8542\nLoyola Univ. Chicago Gross Anatomy Dissector', { size: 28, y: 1110 });
   }
 }
 
-triviaStart({ out: 'piano-hand-trivia3', voice: 'auto', dur: DUR, draw, subs, cues, peek: 1.5 });
+triviaStart({ out: 'piano-hand-trivia3', dur: DUR, draw, subs, cues, peek: 1.5 });
 </script>
 </body>
 </html>

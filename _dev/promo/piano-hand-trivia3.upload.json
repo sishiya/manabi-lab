@@ -1,0 +1,16 @@
+{
+  "file": "_dev/promo/out/piano-hand-trivia3-short.mp4",
+  "thumbnail": "_dev/promo/thumbs/piano-hand-trivia3.jpg",
+  "privacy": "private",
+  "publishAt": "2026-12-10T21:00:00+09:00",
+  "captions": { "en": "_dev/promo/out/piano-hand-trivia3-short.en.srt", "es": "_dev/promo/subs/piano-hand-trivia3-short.es.srt", "ko": "_dev/promo/subs/piano-hand-trivia3-short.ko.srt", "pt": "_dev/promo/subs/piano-hand-trivia3-short.pt.srt", "zh-TW": "_dev/promo/subs/piano-hand-trivia3-short.zh-TW.srt" },
+  "title": "【うんちく】薬指だけ曲げられる？ ほかの指がついてくるわけ #Shorts",
+  "description": "手をパーにして、薬指だけ曲げてみてください。1本だけ動かしたつもりでも、ほかの指もいっしょに動きます。10人に1本ずつ指を動かしてもらった研究では、親指・人さし指・小指は比べると1本ずつ動かしやすく、中指と薬指はほかの指がつられやすいという結果でした。\n\nわけの1つは筋肉です。指先を曲げる筋肉（深指屈筋）は、1つの筋肉から4本の腱が指へのびていて、人さし指の腱だけ早く分かれています。ほかにも、指どうしのつながりや、脳の手の動かし方がわけとして挙げられています。ピアノで薬指を練習するのは、この“つながり”とのたたかいです。\n\n筋肉と腱の絵は、形をかんたんにした模式です。指の波紋は「大・小」の2段で、測った値ではありません。\n\nアプリ「ピアノを弾く手」に関係する話です。\n\nアプリ: https://sishiya.github.io/manabi-lab/piano-hand/\n\nしし屋 まなびラボ（ほかのアプリ）: https://sishiya.github.io/manabi-lab/\n\n出どころ: Häger-Ross & Schieber (2000) Quantifying the independence of human finger movements. J. Neurosci. 20(22): 8542–8550・Loyola University Chicago Gross Anatomy Dissector「Flexor digitorum profundus」\n\nBGM: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#うんちく #雑学 #まなびラボ",
+  "tags": ["ピアノを弾く手", "指", "薬指", "ピアノ", "筋肉", "腱", "手", "うんちく", "雑学", "Shorts", "まなびラボ", "しし屋", "ring finger", "finger independence", "did you know"],
+  "localizations": {
+    "en": {
+      "title": "Did you know? Why can't you bend just your ring finger? #Shorts",
+      "description": "Spread your hand and try to bend just your ring finger. Even when you try to move one finger, others move too. In a study where 10 people moved one finger at a time, the thumb, index and little fingers moved more on their own, while the middle and ring fingers dragged other fingers along the most. Turn on English subtitles (CC).\n\nOne reason is the muscle. The muscle that bends the fingertips (flexor digitorum profundus) is one muscle with four tendons, and only the index finger's tendon splits off early. Other reasons given are links between the fingers and how the brain controls the hand. Training the ring finger at the piano is a fight against this link.\n\nThe muscle and tendon drawing is simplified. The ripples on the fingers show only two levels (large/small), not measured values.\n\nRelated to the app \"Hands at the Piano\".\n\nApp (switch to English with the EN button): https://sishiya.github.io/manabi-lab/piano-hand/\n\nShishiya Manabi Lab (more apps): https://sishiya.github.io/manabi-lab/?lang=en\n\nSources: Häger-Ross & Schieber (2000) Quantifying the independence of human finger movements. J. Neurosci. 20(22): 8542–8550; Loyola University Chicago Gross Anatomy Dissector, \"Flexor digitorum profundus\".\n\nMusic: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#DidYouKnow #Science"
+    }
+  }
+}

@@ -32,6 +32,7 @@ window.TRIVIA_THUMBS = {
   'metronome-sync-trivia2': { t: 4.5, crop: [20, 480, 1040, 520], title: '足並みが\nそろって\n[橋がゆれた？]', line: '開通2日で通行止めの歩道橋' },
   'pitch-physics-trivia2': { t: 6.5, crop: [90, 400, 900, 640], title: '月で\nカーブを\n[投げたら？]', line: '4つの球が、1本の線に' },
   'phonograph-trivia2':    { t: 13.5, crop: [60, 180, 960, 720], title: 'エジソンより\n[17年前]の声', line: '聴くための機械は、なかった' },
+  'piano-hand-trivia3':     { t: 9.5, crop: [140, 330, 800, 710], title: '[薬指だけ]\n曲げられる？', line: 'ほかの指が、ついてくる' },
   'phage-trivia1':          { t: 4.0, crop: [40, 300, 1000, 820], title: 'この30秒で\nウイルスの感染\n[何回？]', line: '海で、いまも起きていること' },
   'house-dust-trivia1':    { t: 8.5, crop: [60, 360, 960, 740], title: 'ほこりの\n[8割]は\n人の皮ふ？', line: '確かめた研究が見つからない' },
 };
