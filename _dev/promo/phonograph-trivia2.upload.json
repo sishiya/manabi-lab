@@ -1,0 +1,16 @@
+{
+  "file": "_dev/promo/out/phonograph-trivia2-short.mp4",
+  "thumbnail": "_dev/promo/thumbs/phonograph-trivia2.jpg",
+  "privacy": "private",
+  "publishAt": "2026-12-09T21:00:00+09:00",
+  "captions": { "en": "_dev/promo/out/phonograph-trivia2-short.en.srt", "es": "_dev/promo/subs/phonograph-trivia2-short.es.srt", "ko": "_dev/promo/subs/phonograph-trivia2-short.ko.srt", "pt": "_dev/promo/subs/phonograph-trivia2-short.pt.srt", "zh-TW": "_dev/promo/subs/phonograph-trivia2-short.zh-TW.srt" },
+  "title": "【うんちく】エジソンより17年前の声。でも“聴けない”録音だった #Shorts",
+  "description": "1860年4月9日、パリのスコットは、すすを塗った紙に声の波を線で描きました。エジソンの蓄音機（1877年）より17年前です。でもスコットは、それを音に戻すつもりはありませんでした。見るための記録だったのです。\n\n148年後の2008年、研究者が紙を細かく撮り、線の形を計算で音に戻しました。紙には声の線のとなりに、1秒に250回ゆれる音叉の線も刻まれていて、それを時計にして速さのむらまで直せました。\n\nエジソンがはじめてだったのは、自分の機械で聴きかえせる録音です。1857年の紙も残っていて、1860年のものは「はっきり聞きとれる人の声」として、いまわかっている最古です。すすの紙と線は自分で描いたたとえで、復元した音はこの動画では流していません。\n\nアプリ「エジソンの蓄音機」に関係する話です。\n\nアプリ: https://sishiya.github.io/manabi-lab/phonograph/\n\nしし屋 まなびラボ（ほかのアプリ）: https://sishiya.github.io/manabi-lab/\n\n出どころ: First Sounds「Édouard-Léon Scott de Martinville」「Our Approach」（firstsounds.org）\n\n声: VOICEVOX:冥鳴ひまり\nBGM: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#うんちく #雑学 #まなびラボ",
+  "tags": ["エジソンの蓄音機", "録音", "蓄音機", "フォノトグラフ", "スコット", "エジソン", "音", "歴史", "うんちく", "雑学", "Shorts", "まなびラボ", "しし屋", "phonautograph", "first sounds", "did you know"],
+  "localizations": {
+    "en": {
+      "title": "Did you know? A voice recorded 17 years before Edison, never meant to be heard #Shorts",
+      "description": "On April 9, 1860, Scott in Paris traced a voice as a line on soot-covered paper, 17 years before Edison's phonograph (1877). But he never meant it to be played back. It was a record to look at. Turn on English subtitles (CC).\n\n148 years later, in 2008, researchers scanned the paper and turned the line back into sound by computation. Next to the voice, the paper also held a tuning-fork line vibrating 250 times a second, which worked as a clock to correct the uneven speed.\n\nEdison's first was a recording his own machine could play back. Papers from 1857 also survive; the 1860 one is the oldest known clearly recognizable human voice. The soot paper and line are my own drawings, and the restored sound is not played in this video.\n\nRelated to the app \"Edison's Phonograph\".\n\nApp (switch to English with the EN button): https://sishiya.github.io/manabi-lab/phonograph/\n\nShishiya Manabi Lab (more apps): https://sishiya.github.io/manabi-lab/?lang=en\n\nSources: First Sounds, \"Édouard-Léon Scott de Martinville\" and \"Our Approach\" (firstsounds.org).\n\nVoice: VOICEVOX:Meimei Himari\nMusic: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n#DidYouKnow #Science"
+    }
+  }
+}

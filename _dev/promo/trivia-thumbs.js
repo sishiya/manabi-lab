@@ -31,6 +31,7 @@ window.TRIVIA_THUMBS = {
   'air-flow-trivia2':      { t: 22.0, crop: [40, 120, 1000, 880], title: 'ドアを閉めて\n寝たら\n[朝は何ppm？]', line: '6畳の寝室に2人' },
   'metronome-sync-trivia2': { t: 4.5, crop: [20, 480, 1040, 520], title: '足並みが\nそろって\n[橋がゆれた？]', line: '開通2日で通行止めの歩道橋' },
   'pitch-physics-trivia2': { t: 6.5, crop: [90, 400, 900, 640], title: '月で\nカーブを\n[投げたら？]', line: '4つの球が、1本の線に' },
+  'phonograph-trivia2':    { t: 13.5, crop: [60, 180, 960, 720], title: 'エジソンより\n[17年前]の声', line: '聴くための機械は、なかった' },
   'phage-trivia1':          { t: 4.0, crop: [40, 300, 1000, 820], title: 'この30秒で\nウイルスの感染\n[何回？]', line: '海で、いまも起きていること' },
   'house-dust-trivia1':    { t: 8.5, crop: [60, 360, 960, 740], title: 'ほこりの\n[8割]は\n人の皮ふ？', line: '確かめた研究が見つからない' },
 };

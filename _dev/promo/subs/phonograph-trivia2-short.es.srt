@@ -1,0 +1,28 @@
+1
+00:00:00,000 --> 00:00:03,070
+La grabación más antigua no es de Edison.
+
+2
+00:00:03,070 --> 00:00:10,070
+En 1860, Scott, en París,
+trazó una voz como una línea sobre papel ahumado.
+
+3
+00:00:10,070 --> 00:00:17,070
+Nunca creó una forma de reproducirla.
+Era un registro para mirar.
+
+4
+00:00:17,070 --> 00:00:25,070
+148 años después, en 2008, escanearon el papel
+y convirtieron la línea en sonido por cálculo.
+
+5
+00:00:25,070 --> 00:00:31,110
+El papel también tenía la línea de un diapasón,
+un reloj de 250 por segundo que fijó la velocidad.
+
+6
+00:00:31,110 --> 00:00:35,190
+Lo primero de Edison fue una grabación
+que su propia máquina podía reproducir.

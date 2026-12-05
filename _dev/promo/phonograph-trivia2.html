@@ -19,14 +19,17 @@
 // うんちく phonograph-2（型A ぜんぶ逆）「世界最古の録音はエジソン…じゃない」。台本は trivia/phonograph.md。?short で録る
 // First Sounds（スコットの 1860-04-09 の録音、再生するつもりはなかった／2008年に紙を撮って計算で音に）。
 // 「最古」は言いきらず「いまわかっている最古の一つ」。本物の紙の写真・復元音は使わない（すすの紙と線は自分で描いた）。曲名・歌詞は出さない
+// 2026-12-05 に First Sounds で確かめ直した: 1860-04-09 の Au Clair de la Lune は "earliest clearly recognizable record of the human voice"・
+//   "Scott did not intend his phonautograms to be played back"・1860 年の紙には 250 Hz の音叉の線（速さのむらを直すのに使った）・
+//   1857 年の紙も残る（だから「最古の録音＝1860」とは言わない）。2008 年の再生が速さ2倍だった話は Wikipedia だけなので使わない
 const DUR = 35;
 const subs = [
   { a: 0.0, b: 3.0, ja: '世界最古の録音は、エジソン…じゃない', en: 'The oldest recording isn’t Edison’s.', noBurn: true },
-  { a: 3.0, b: 10.0, ja: '1860年、パリのスコット。\nすすを塗った紙に、声の波を[線で描いた]', en: 'In 1860, Scott in Paris\ntraced a voice as a line on soot-covered paper.' },
-  { a: 10.0, b: 17.0, ja: 'でも、それを音に戻す方法は作らなかった。\n[見るための]記録だった', en: 'He never built a way to play it back.\nIt was a record to look at.' },
-  { a: 17.0, b: 25.0, ja: '[148年後]の2008年。紙を細かく撮って、\n線の形を計算で音に戻した', en: '148 years later, in 2008, researchers scanned the paper\nand turned the line back into sound by computation.' },
-  { a: 25.0, b: 31.0, ja: '形が残っていれば、\n音は[計算で]取りもどせる', en: 'If the shape survives,\nthe sound can be recovered by computation.' },
-  { a: 31.0, b: 35.0, ja: 'エジソンがはじめてだったのは、\n自分の機械で[聴きかえせる]録音', en: 'Edison’s first was a recording\nhis own machine could play back.' },
+  { a: 3.0, b: 10.0, ja: '1860年、パリのスコット\nすすを塗った紙に\n声の波を[線で描いた]', en: 'In 1860, Scott in Paris\ntraced a voice as a line on soot-covered paper.' },
+  { a: 10.0, b: 17.0, ja: 'でも、音に戻す方法は\n作らなかった\n[見るための]記録だった', en: 'He never built a way to play it back.\nIt was a record to look at.' },
+  { a: 17.0, b: 25.0, ja: '[148年後]の2008年\n紙を細かく撮って\n線の形を計算で音に', en: '148 years later, in 2008, researchers scanned the paper\nand turned the line back into sound by computation.' },
+  { a: 25.0, b: 31.0, ja: '紙には音叉の線もあった\n1秒に250回ゆれる[時計]\nだから速さまで戻せた', en: 'The paper also held a tuning-fork line,\na 250-per-second clock that fixed the speed.' },
+  { a: 31.0, b: 35.0, ja: 'エジソンが最初だったのは\n自分の機械で\n[聴きかえせる]録音', en: 'Edison’s first was a recording\nhis own machine could play back.' },
 ];
 const cues = [
   { t: 0.05, type: 'pop' }, { t: 1.0, type: 'buzz' }, { t: 1.8, type: 'pop' }, { t: 3.0, type: 'whoosh' }, { t: 4.0, type: 'rise' },
@@ -81,7 +84,7 @@ function draw(g, t) {
     PL.label(g, '＝ エジソン（1877）', 430, 435, 58);
     g.restore();
     cross(g, 910, 390, 80, TK.pop(t, 1.0, 0.3));   // 札の横に朱の ✕（字の上には描かない）
-    TK.hook(g, t, 1.8, 3.0, 'じつは [1860年]', { y: 720, size: 130 });
+    TK.hook(g, t, 1.8, 3.0, 'もっと前の\n[1860年]', { y: 720, size: 130 });
   }
   // 3〜10: すすの紙に線
   if (t >= 3.0 && t < 10.0) {
@@ -91,7 +94,7 @@ function draw(g, t) {
     g.restore();
     soot(g, 90, 480, 900, 340, clamp((t - 4.0) / 4.5, 0, 1));
     PL.label(g, 'すすを塗った紙（線は自分で描いたたとえ）', 540, 880, 36, { bold: false });
-    TK.note(g, t, 3.5, 10, 'いまわかっている最古の録音の一つ', { size: 32 });
+    TK.note(g, t, 3.5, 10, '1857年の紙も残る\n聞きとれる人の声では最古', { size: 34, y: 980 });
   }
   // 10〜17: 見るための記録
   if (t >= 10.0 && t < 17.0) {
@@ -116,14 +119,17 @@ function draw(g, t) {
   }
   // 25〜31: 形 → 数 → 音
   if (t >= 25.0 && t < 31.0) {
-    const rows = [{ y: 330, l: '線の形' }, { y: 600, l: '数（点の高さ）' }, { y: 870, l: '音の波' }];
+    const rows = [{ y: 330, l: '声の線' }, { y: 600, l: '音叉の線（1秒に250回）' }, { y: 870, l: '速さをそろえて音に' }];
     rows.forEach((r, i) => {
       const k = clamp(TK.pop(t, 25.2 + i * 1.2, 0.4), 0, 1); if (k <= 0) return;
       g.save(); g.globalAlpha *= k;
       PL.label(g, r.l, 110, r.y - 115, 44, { align: 'left' });
       PL.ink(g, gg => { gg.moveTo(110, r.y); gg.lineTo(850, r.y); }, 1.4, 'rgba(35,28,21,0.4)');   // 基準の線
       if (i === 0) PL.ink(g, gg => { for (let j = 0; j <= 160; j++) { const v = j / 160, x = 110 + v * 740, y = r.y + sig(v) * 70; j ? gg.lineTo(x, y) : gg.moveTo(x, y); } }, 4);
-      if (i === 1) { PL.ink(g, gg => { for (let j = 0; j <= 40; j++) { const v = j / 40, x = 110 + v * 740, y = r.y + sig(v) * 70; gg.moveTo(x, r.y); gg.lineTo(x, y); } }, 2.4, TK.C.acc2); const dots = gg => { for (let j = 0; j <= 40; j++) { const v = j / 40; PL.circle(110 + v * 740, r.y + sig(v) * 70, 7)(gg); } }; PL.tint(g, dots, TK.C.acc2, 0.95); PL.ink(g, dots, 2, TK.C.acc2); }
+      if (i === 1) {   // 音叉の線: 同じ間かくでゆれる（たとえの絵。本物の紙は 1 秒に 250 回）。山ごとに目盛り
+        PL.ink(g, gg => { for (let j = 0; j <= 320; j++) { const v = j / 320, x = 110 + v * 740, y = r.y + Math.sin(v * Math.PI * 2 * 16) * 40; j ? gg.lineTo(x, y) : gg.moveTo(x, y); } }, 4, TK.C.acc2);
+        PL.ink(g, gg => { for (let j = 0; j <= 16; j++) { const x = 110 + j / 16 * 740; gg.moveTo(x, r.y + 60); gg.lineTo(x, r.y + 80); } }, 3, TK.C.acc2);
+      }
       if (i === 2) PL.ink(g, gg => { for (let j = 0; j <= 160; j++) { const v = j / 160, x = 110 + v * 740, y = r.y + sig((v + t * 0.3) % 1) * 70; j ? gg.lineTo(x, y) : gg.moveTo(x, y); } }, 6, PL.RED);
       if (i > 0) { PL.ink(g, gg => { gg.moveTo(950, r.y - 220); gg.lineTo(950, r.y - 70); gg.moveTo(935, r.y - 90); gg.lineTo(950, r.y - 70); gg.lineTo(965, r.y - 90); }, 4); }   // 下へ（↓）
       g.restore();
