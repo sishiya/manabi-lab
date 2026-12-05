@@ -41,7 +41,5 @@ tilt-shift/look/
 # 粘菌が迷路を解くまで: 地図を作るための元データ（大きいので Git に入れない。取り方は slime-maze/DEVNOTES.md）
 slime-maze/tools/raw/
 
-# cyber-walk: 試す駅（身近な場所なので公開しない）と、A0 の道具が取ってきたデータ・試す駅の小さくしたデータ
-cyber-walk/local-start.json
+# cyber-walk: A0 の道具が取ってきたデータ（大きい）
 cyber-walk/tools/out/
-cyber-walk/data-local/

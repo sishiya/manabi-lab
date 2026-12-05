@@ -1,0 +1,13 @@
+{
+  "id": "shibuya",
+  "name": "渋谷",
+  "label": "渋谷 スクランブル交差点",
+  "lon": 139.7005,
+  "lat": 35.6595,
+  "origin": { "lon": 139.70052, "lat": 35.65950, "note": "スクランブル交差点のまん中（OSM で見た位置）" },
+  "half": 500,
+  "plateauLod1": "https://assets.cms.plateau.reearth.io/assets/cf/26763c-faae-41b3-b110-2a4dd602f250/13113_shibuya-ku_pref_2025_citygml_1_op_bldg_3dtiles_13113_shibuya-ku_lod1/",
+  "plateauCity": "東京都渋谷区",
+  "plateauYear": 2025,
+  "geoid": 36.95
+}

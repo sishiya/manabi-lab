@@ -1,6 +1,5 @@
 // 段階A1: A0 で作った out/a0.json を、画面が読む小さな街のデータ（1 つの JSON）にする。
-//   node cyber-walk/tools/a1-pack.mjs [設定.json] [出力.json]
-//   設定のふだん: cyber-walk/local-start.json → 出力 cyber-walk/data-local/<id>.json（試す駅。Git に入れない）
+//   node cyber-walk/tools/a1-pack.mjs [cyber-walk/tools/places/<id>.json]  → cyber-walk/data/<id>.json
 // 座標は駅を原点にした 東・北（m）。高さは地面（箱の底の中央値）からの m。
 // 建物: 屋根の三角形 → まわりの線（輪）に直し、まっすぐ続く点は間引く。壁は画面で輪から作る。
 import fs from 'node:fs';
@@ -9,11 +8,11 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
-const cfgPath = path.resolve(process.argv[2] || path.join(ROOT, 'local-start.json'));
+const cfgPath = path.resolve(process.argv[2] || path.join(HERE, 'places', 'shibuya.json'));
 const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
-const A0 = JSON.parse(fs.readFileSync(path.join(HERE, 'out', 'a0.json'), 'utf8'));
-const id = cfg.id || 'local';
-const outPath = path.resolve(process.argv[3] || path.join(ROOT, id === 'local' ? 'data-local' : 'data', id + '.json'));
+const id = cfg.id;
+const A0 = JSON.parse(fs.readFileSync(path.join(HERE, 'out', id + '-a0.json'), 'utf8'));
+const outPath = path.resolve(process.argv[3] || path.join(ROOT, 'data', id + '.json'));
 
 const G = A0.summary.ground.z0_median;
 const r1 = v => Math.round(v * 10) / 10;           // 10 cm
@@ -124,6 +123,17 @@ if (st) {
   }
   start = { e: r1(best.x), n: r1(best.y), look: [r1(cx), r1(cy)], clear: r1(best.c) };
 }
+// 設定に origin（例: 交差点のまん中）があれば、そこにいちばん近い開けた所に立ち、駅の方を向く
+if (cfg.origin && st) {
+  const all = allRings.filter(x => x.rs[0].some(p => Math.hypot(p[0], p[1]) < 200));
+  const clear = (x, y) => { let d = 1e9; for (const o of all) { if (inRings(x, y, o.rs)) return 0; for (const r of o.rs) for (let i = 0; i < r.length; i++) d = Math.min(d, segDist(x, y, r[i], r[(i + 1) % r.length])); } return d; };
+  let best = null;
+  for (let rr = 0; rr <= 60 && !best; rr += 2) for (let k = 0; k < Math.max(1, rr * 2); k++) {
+    const th = k / Math.max(1, rr * 2) * Math.PI * 2, x = rr * Math.cos(th), y = rr * Math.sin(th);
+    if (clear(x, y) >= 4) { best = { x, y }; break; }
+  }
+  if (best) start = { e: r1(best.x), n: r1(best.y), look: start.look, clear: 4 };
+}
 
 // ---- 道・線路・川 ----
 const roads = A0.osm.roads.map(r => ({ c: r.c, b: r.b || '', l: r.l || 0, p: r.pts.flatMap(q => [r1(q[0]), r1(q[1])]) }));
@@ -134,7 +144,9 @@ const pack = {
   meta: {
     id, name: cfg.name, half: A0.summary.half,
     ground: { ellipsoidal: G, geoid: cfg.geoid },
-    plateau: { city: cfg.plateauCity || '', year: 2023, lod: 1 },
+    plateau: { city: cfg.plateauCity || '', year: cfg.plateauYear || 0, lod: 1 },
+    label: cfg.label || cfg.name,
+    origin: A0.summary.origin, // 空中写真を重ねる原点（経緯度）
     start,
     made: new Date().toISOString().slice(0, 10),
   },

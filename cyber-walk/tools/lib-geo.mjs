@@ -1,5 +1,5 @@
 // lib-geo.mjs — A0 の道具の共通部品（座標の変換・b3dm の読み・MVT の読み）。
-// 座標: WGS84 の経緯度・楕円体高 → ECEF → 試す駅を原点にした東・北・上（ENU、メートル）。
+// 座標: WGS84 の経緯度・楕円体高 → ECEF → 街の原点にした東・北・上（ENU、メートル）。
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';

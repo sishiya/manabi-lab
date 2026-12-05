@@ -1,10 +1,10 @@
-// a0-probe.mjs — 段階A0 の下調べ: 試す駅の位置（OSM）と、PLATEAU のタイル1枚の中身を見る。
-// 使い方: node cyber-walk/tools/a0-probe.mjs   （試す駅は cyber-walk/local-start.json。Git に入れない）
+// a0-probe.mjs — 段階A0 の下調べ: 駅の位置（OSM）と、PLATEAU のタイル1枚の中身を見る。
+// 使い方: node cyber-walk/tools/a0-probe.mjs [tools/places/<id>.json]（なければ渋谷）
 import fs from 'node:fs';
 import path from 'node:path';
 import { OUT, cachedFetch, decodeMVT, tile2lonlat, lonlat2tile, parseB3dm, UA } from './lib-geo.mjs';
 
-const start = JSON.parse(fs.readFileSync(new URL('../local-start.json', import.meta.url), 'utf8'));
+const start = JSON.parse(fs.readFileSync(process.argv[2] || new URL('./places/shibuya.json', import.meta.url), 'utf8'));
 const tj = JSON.parse(await (await fetch('https://tiles.openfreemap.org/planet', { headers: UA })).text());
 const tileUrl = tj.tiles[0];
 console.log('OpenFreeMap tiles:', tileUrl, 'maxzoom', tj.maxzoom);
@@ -27,7 +27,7 @@ for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
 console.log('station candidates:', hits);
 
 // PLATEAU: 駅に近い末端のタイル1枚
-const tsUrl = start.plateauLod1;   // 試す市の PLATEAU LOD1（local-start.json。索引は god-view/data/plateau-bldg.js）
+const tsUrl = start.plateauLod1;   // その区・市の PLATEAU LOD1（places/<id>.json。索引は god-view/data/plateau-bldg.js）
 const ts = JSON.parse(await cachedFetch(tsUrl + 'tileset.json', 'plateau-lod1-tileset.json'));
 const D = 180 / Math.PI;
 let leaf = null;

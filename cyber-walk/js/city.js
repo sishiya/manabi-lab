@@ -5,6 +5,7 @@ import * as THREE from 'three';
 // 色の組（青い街・緑の街）。道・線路・高架の3色は凡例と同じ
 export const PALS = {
   blue: { bg: 0x08132a, top: 0x02040b, edge: 0x4fd6ff, sel: 0xffe2a8, grid: 0x5aa0e8, base: 0x07101f, road: [0x3f8fd8, 0xff5fd2, 0xffc640], water: 0x0f3f8f, label: 0xa8e2ff },
+  photo: { bg: 0xc4d2df, top: 0x5f93cf, edge: 0x2a2f36, sel: 0xffb13b, grid: 0x000000, base: 0x000000, road: [0x3f8fd8, 0xff5fd2, 0xffc640], water: 0x000000, label: 0xffffff },
   green: { bg: 0x03100a, top: 0x000201, edge: 0x3cff7e, sel: 0xf2ffe0, grid: 0x2fbf5c, base: 0x020a05, road: [0x1f9e4c, 0xb8ff3c, 0xfff27a], water: 0x0b3a22, label: 0x5fc983 },
 };
 // 光らせ方の3案（画面の中で切りかえる）。rain = 壁を流れ落ちる数字（その建物の測った高さと調べた年）
@@ -13,12 +14,14 @@ export const LOOKS = {
   m: { name: 'データの雨', pal: 'green', mode: 0, add: false, face: 0x02120a, faceA: 1.0, width: 1.0, halo: 0.15, rain: 1, rainBg: 0.07, near: [35, 150], bloom: [0.8, 0.15, 0.55] },
   w: { name: '文字の滝', pal: 'green', mode: 1, rain: 1, rainBg: 0.0, near: [20, 85], base: 0.0, refl: 0.32, bloom: [0.75, 0.2, 0.45] },
   s: { name: 'スキャン', pal: 'green', mode: 2, rain: 0.2, rainBg: 0.0, near: [10, 35], base: 0.0, refl: 0.25, bloom: [0.8, 0.2, 0.45] },
+  p: { name: '写真', pal: 'photo', mode: 4, rain: 0, near: [1, 2], bloom: [0, 0, 1] },
   n: { name: '近くだけ', pal: 'green', mode: 3, rain: 1, rainBg: 0.04, near: [10, 32], base: 0.0, refl: 0.3, bloom: [0.75, 0.2, 0.45] },
 };
 export const BG = new THREE.Color(PALS.blue.bg);
 const FOG = 380; // m（このあたりで紺に溶ける）
 const U = { // いくつもの材質で同じものを使う
-  bg: { value: BG }, fog: { value: FOG }, half: { value: 600 }, time: { value: 0 }, mode: { value: 0 }, top: { value: new THREE.Color() }, roadK: { value: 1 }, cam: { value: new THREE.Vector3() },
+  bg: { value: BG }, fog: { value: FOG }, half: { value: 600 }, time: { value: 0 }, mode: { value: 0 }, top: { value: new THREE.Color() }, roadK: { value: 1 },
+  photo: { value: null }, photoOn: { value: 0 }, photoBox: { value: new THREE.Vector4(-1, -1, 1, 1) }, cam: { value: new THREE.Vector3() },
   grid: { value: new THREE.Color() }, base: { value: new THREE.Color() }, water: { value: new THREE.Color() },
   road: { value: [new THREE.Color(), new THREE.Color(), new THREE.Color()] },
 };
@@ -88,7 +91,8 @@ function buildingMaterial(glyph) {
     side: THREE.DoubleSide,
     uniforms: {
       ...fogU(), uTime: U.time, uGlyph: { value: glyph }, uMode: U.mode, uCam: U.cam,
-      uRainBg: { value: 0.07 }, uNear: { value: new THREE.Vector2(35, 150) }, uBaseK: { value: 0 }, uRefl: { value: 0 }, uReflK: { value: 0.3 },
+      uRainBg: { value: 0.07 }, uNear: { value: new THREE.Vector2(35, 150) }, uBaseK: { value: 0 }, uRefl: { value: 0 }, uReflK: { value: 0.3 }, uAlpha: { value: 1 },
+      uPhoto: U.photo, uPhotoOn: U.photoOn, uPhotoBox: U.photoBox,
       uFace: { value: new THREE.Color() }, uFaceA: { value: 1 }, uEdge: { value: new THREE.Color() },
       uWidth: { value: 1.5 }, uHalo: { value: 0.4 }, uAdd: { value: 0 }, uEdgeK: { value: 1 }, uRain: { value: 0 },
       uSel: { value: -1 }, uSelCol: { value: new THREE.Color() }, uDpr: { value: 1 },
@@ -104,7 +108,8 @@ function buildingMaterial(glyph) {
       }`,
     fragmentShader: /* glsl */`
       ${COMMON}
-      uniform vec3 uFace, uEdge, uSelCol, uCam; uniform float uFaceA, uWidth, uHalo, uAdd, uSel, uDpr, uEdgeK, uRain, uTime, uMode, uRainBg, uBaseK, uRefl, uReflK; uniform vec2 uNear;
+      uniform vec3 uFace, uEdge, uSelCol, uCam; uniform float uFaceA, uWidth, uHalo, uAdd, uSel, uDpr, uEdgeK, uRain, uTime, uMode, uRainBg, uBaseK, uRefl, uReflK, uAlpha, uPhotoOn;
+      uniform sampler2D uPhoto; uniform vec4 uPhotoBox; uniform vec2 uNear;
       uniform sampler2D uGlyph;
       varying vec4 vEdge; varying float vBid; varying float vDist; varying float vY; varying vec2 vXZ; varying vec2 vData;
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -144,6 +149,25 @@ function buildingMaterial(glyph) {
       }
       void main() {
         bool sel = abs(vBid - uSel) < 0.5;
+        if (uMode > 3.5) {
+          // 写真: 屋根は空中写真、壁は灰色に日の当たり方の陰。輪郭はうすい線
+          vec3 wp = vec3(vXZ.x, vY, vXZ.y);
+          vec3 nrm = normalize(cross(dFdx(wp), dFdy(wp)));
+          float lit = 0.55 + 0.45 * abs(dot(nrm, normalize(vec3(0.45, 0.8, 0.35))));
+          vec3 c = vec3(0.70, 0.71, 0.72) * lit * (0.78 + 0.22 * clamp(vY / 8.0, 0.0, 1.0));
+          if (vEdge.z < 0.0 && uPhotoOn > 0.5) {
+            vec2 uv = vec2((vXZ.x - uPhotoBox.x) / (uPhotoBox.z - uPhotoBox.x), (-vXZ.y - uPhotoBox.y) / (uPhotoBox.w - uPhotoBox.y));
+            c = texture2D(uPhoto, uv).rgb;
+          }
+          if (vEdge.z > 0.0) {
+            vec2 st = vEdge.xy, fw = max(fwidth(st), vec2(1e-4));
+            float d = min(min(st.x, vEdge.z - st.x) / fw.x, min(st.y, vEdge.w - st.y) / fw.y) / uDpr;
+            c *= 1.0 - 0.35 * (1.0 - smoothstep(0.4, 1.4, d));
+          }
+          if (sel) c = mix(c, uSelCol, 0.45);
+          gl_FragColor = vec4(mix(c, uBg, fogK(vDist, vXZ)), uAlpha);
+          return;
+        }
         if (uMode > 0.5) {
           // 面も線も描かない。壁は 数字の雨・足もとにたまる光・スキャンの輪 だけで見せる（外向きの面だけ）
           if (vEdge.z < 0.0) discard; // 屋根は描かない
@@ -198,8 +222,8 @@ function buildingMaterial(glyph) {
 
 // pass = 駅の箱（通りぬけられる）: 箱を描く案では いつも すける見た目
 function applyLook(mat, look, pass) {
-  const P = PALS[look.pal], u = mat.uniforms, ghost = look.mode > 0;
-  const add = ghost || pass || look.add;
+  const P = PALS[look.pal], u = mat.uniforms, ghost = look.mode > 0 && look.mode < 4, photo = look.mode === 4;
+  const add = !photo && (ghost || pass || look.add);
   u.uFace.value.set(pass ? (look.pal === 'green' ? 0x0c5a2a : 0x123a8a) : (look.face ?? 0));
   u.uFaceA.value = pass ? 0.07 : (look.faceA ?? 0);
   u.uWidth.value = look.width ?? 1; u.uHalo.value = look.halo ?? 0; u.uAdd.value = add ? 1 : 0;
@@ -207,7 +231,8 @@ function applyLook(mat, look, pass) {
   u.uRain.value = pass && !ghost ? look.rain * 0.5 : look.rain;
   u.uRainBg.value = look.rainBg ?? 0; u.uNear.value.set(...look.near); u.uBaseK.value = look.base ?? 0;
   u.uEdge.value.set(P.edge); u.uSelCol.value.set(P.sel);
-  mat.transparent = add; mat.depthWrite = !add;
+  u.uAlpha.value = photo && pass ? 0.4 : 1; // 写真では駅の箱（通りぬけられる）をうすく
+  mat.transparent = add || (photo && pass); mat.depthWrite = !mat.transparent;
   mat.blending = add ? THREE.AdditiveBlending : THREE.NormalBlending;
   mat.side = ghost ? THREE.FrontSide : THREE.DoubleSide; // 外向きの面だけ（裏から重ならない）
   mat.needsUpdate = true;
@@ -218,19 +243,23 @@ function groundMesh(half) {
   const g = new THREE.PlaneGeometry(half * 2 + 1200, half * 2 + 1200);
   g.rotateX(-Math.PI / 2);
   const m = new THREE.ShaderMaterial({
-    uniforms: { ...fogU(), uGrid: U.grid, uBase: U.base, uMode: U.mode, uCam: U.cam, uTime: U.time },
+    uniforms: { ...fogU(), uGrid: U.grid, uBase: U.base, uMode: U.mode, uCam: U.cam, uTime: U.time, uPhoto: U.photo, uPhotoOn: U.photoOn, uPhotoBox: U.photoBox },
     vertexShader: /* glsl */`
       varying vec2 vXZ; varying float vDist;
       void main() { vXZ = position.xz; vec4 mv = modelViewMatrix * vec4(position, 1.0); vDist = -mv.z; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: /* glsl */`
       ${COMMON}
-      uniform vec3 uGrid, uBase, uCam; uniform float uMode, uTime;
+      uniform vec3 uGrid, uBase, uCam; uniform float uMode, uTime, uPhotoOn; uniform sampler2D uPhoto; uniform vec4 uPhotoBox;
       varying vec2 vXZ; varying float vDist;
       float grid(vec2 p, float step) { vec2 q = abs(fract(p / step - 0.5) - 0.5) * step / max(fwidth(p), vec2(1e-4)); return 1.0 - min(min(q.x, q.y), 1.0); }
       void main() {
         float g = grid(vXZ, 10.0) * 0.25 + grid(vXZ, 100.0) * 0.45;
         if (uMode > 0.5) g = (grid(vXZ, 10.0) * 0.13 + grid(vXZ, 50.0) * 0.06) * (1.0 - smoothstep(6.0, 45.0, vDist)); // 格子は足もとだけ、うっすら
         vec3 c = uBase + uGrid * 0.55 * g;
+        if (uMode > 3.5) { // 写真: 地面は空中写真（読みこむまでは灰色）
+          vec2 uv = vec2((vXZ.x - uPhotoBox.x) / (uPhotoBox.z - uPhotoBox.x), (-vXZ.y - uPhotoBox.y) / (uPhotoBox.w - uPhotoBox.y));
+          c = uPhotoOn > 0.5 && uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0 ? texture2D(uPhoto, uv).rgb : vec3(0.42, 0.43, 0.44);
+        }
         if (uMode > 1.5 && uMode < 2.5) { // スキャンの輪は地面も通る
           float R = mod(uTime * 28.0, 160.0), x = distance(vXZ, uCam.xz) - R;
           c += uGrid * (1.4 * exp(-x * x / 0.8) + (x < 0.0 ? 0.25 * exp(x / 9.0) : 0.0)) * (1.0 - R / 160.0);
@@ -351,6 +380,44 @@ export function label(text, h = 9) {
   return s;
 }
 
+// ---------- 空中写真（国土地理院 シームレス空中写真、ズーム 18）を 1 枚の絵にする ----------
+// 狭い範囲なので、東・北（m）と経緯度は原点のまわりの一次式で行き来する
+export async function loadPhoto(meta, onDone) {
+  const o = meta.origin, D = Math.PI / 180, phi = o.lat * D;
+  const mLat = 111132.954 - 559.822 * Math.cos(2 * phi) + 1.175 * Math.cos(4 * phi);
+  const mLon = (Math.PI / 180) * 6378137 * Math.cos(phi) / Math.sqrt(1 - 0.00669438 * Math.sin(phi) ** 2);
+  const Z = 18, N = 2 ** Z, h = meta.half + 60;
+  const tx = lon => (lon + 180) / 360 * N, ty = lat => (1 - Math.log(Math.tan(lat * D) + 1 / Math.cos(lat * D)) / Math.PI) / 2 * N;
+  const lon2 = x => x / N * 360 - 180, lat2 = y => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / N))) / D;
+  const x0 = Math.floor(tx(o.lon - h / mLon)), x1 = Math.floor(tx(o.lon + h / mLon));
+  const y0 = Math.floor(ty(o.lat + h / mLat)), y1 = Math.floor(ty(o.lat - h / mLat));
+  const W = (x1 - x0 + 1) * 256, H = (y1 - y0 + 1) * 256;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d');
+  const jobs = [];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) jobs.push([x, y]);
+  let k = 0;
+  const one = async () => {
+    while (k < jobs.length) {
+      const [x, y] = jobs[k++];
+      await new Promise(res => {
+        const im = new Image(); im.crossOrigin = 'anonymous';
+        im.onload = () => { cx.drawImage(im, (x - x0) * 256, (y - y0) * 256); res(); };
+        im.onerror = res;
+        im.src = `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${Z}/${x}/${y}.jpg`;
+      });
+    }
+  };
+  await Promise.all([one(), one(), one(), one()]); // 同時に 4 本まで
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  // 絵の四すみ → 東・北（m）
+  const eW = (lon2(x0) - o.lon) * mLon, eE = (lon2(x1 + 1) - o.lon) * mLon;
+  const nN = (lat2(y0) - o.lat) * mLat, nS = (lat2(y1 + 1) - o.lat) * mLat;
+  U.photo.value = tex; U.photoBox.value.set(eW, nS, eE, nN); U.photoOn.value = 1;
+  onDone?.({ tiles: jobs.length, size: [W, H] });
+}
+
 // ---------- まとめ ----------
 export function buildCity(pack) {
   U.half.value = pack.meta.half;
@@ -369,15 +436,17 @@ export function buildCity(pack) {
   };
   const reflSolid = mirror(solid, matSolid), reflPass = mirror(pass, matPass);
   const sky = skyMesh();
-  group.add(sky, groundMesh(pack.meta.half), waterMesh(pack.water), roadMesh(pack.roads), reflSolid, reflPass, solidMesh, passMesh);
+  const water = waterMesh(pack.water), roads = roadMesh(pack.roads);
+  group.add(sky, groundMesh(pack.meta.half), water, roads, reflSolid, reflPass, solidMesh, passMesh);
   return {
     group, solidMesh, passMesh, mats: [matSolid, matPass],
     setLook(look) {
       const P = PALS[look.pal];
       BG.set(P.bg); U.grid.value.set(P.grid); U.base.value.set(P.base); U.water.value.set(P.water);
       P.road.forEach((c, i) => U.road.value[i].set(c));
-      U.mode.value = look.mode; U.top.value.set(P.top); U.roadK.value = look.mode > 0 ? 0.55 : 1;
+      U.mode.value = look.mode; U.top.value.set(P.top); U.roadK.value = look.mode === 4 ? 0 : look.mode > 0 ? 0.55 : 1;
       applyLook(matSolid, look, false); applyLook(matPass, look, true);
+      water.visible = roads.visible = look.mode !== 4; // 写真では写真の道・川を見せる
       for (const [r, pass] of [[reflSolid, false], [reflPass, true]]) {
         applyLook(r.material, look, pass);
         r.material.uniforms.uReflK.value = look.refl ?? 0;

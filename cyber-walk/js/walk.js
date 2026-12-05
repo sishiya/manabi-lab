@@ -1,6 +1,7 @@
 // 歩く: 目の高さのカメラ、行き先へ歩く、キー、ぶつかり判定（建物の足もとの線と、人の円）。
 // 座標は 東 e・北 n（m）。向き yaw は 0 = 北、左回りが正。
 export const DASH = 3; // Shift を押しているあいだの倍率
+export const G = 9.8, JUMP = 3.1; // 重力（m/s²）・跳びあがる速さ（m/s。ふつうの垂直跳びの約 0.5 m）
 export const EYE = 1.6, REAL = 1.3, R = 0.6; // 目の高さ・本当に歩く速さ（m/s）・壁の手前で止まる距離（人の半径＋少し）
 const CELL = 16;
 
@@ -40,12 +41,19 @@ export class Walker {
     this.e = start.e; this.n = start.n; this.pitch = -0.02;
     this.yaw = start.look ? Math.atan2(-(start.look[0] - start.e), start.look[1] - start.n) : 0;
     this.mul = 5; this.dash = false; this.target = null; this.keys = new Set(); this.blockT = 0;
+    this.y = 0; this.vy = 0; // 足が地面からどれだけ上か（m）
   }
+  jump() { if (this.y <= 0) this.vy = JUMP; }
+  get air() { return this.y > 0 || this.vy > 0; }
   get speed() { return REAL * this.mul * (this.dash ? DASH : 1); }
-  get moving() { return !!this.target || [...this.keys].some(k => MOVE[k] || TURN[k]); }
+  get moving() { return this.air || !!this.target || [...this.keys].some(k => MOVE[k] || TURN[k]); }
   // 1コマぶん進める。戻り値: { moved, blocked, edge }
   update(dt) {
     let ve = 0, vn = 0, out = {};
+    if (this.air) { // 跳んでいるあいだ: 重力だけ（横の動きはそのまま）
+      this.vy -= G * dt; this.y += this.vy * dt; out.moved = true;
+      if (this.y <= 0) { this.y = 0; this.vy = 0; }
+    }
     for (const k of this.keys) if (TURN[k]) this.yaw += TURN[k] * 1.6 * dt;
     let f = 0, s = 0;
     for (const k of this.keys) if (MOVE[k]) { f += MOVE[k][0]; s += MOVE[k][1]; }
@@ -57,6 +65,7 @@ export class Walker {
       else { ve = de / d; vn = dn / d; const step = Math.min(this.speed * dt, d) / (this.speed * dt); ve *= step; vn *= step; }
     }
     if (!ve && !vn) { this.blockT = 0; return out; }
+    const air = out.moved;
     // 1コマの移動を 0.2 m ずつに区切って、すりぬけないようにする
     const want = this.speed * dt * Math.hypot(ve, vn), n = Math.max(1, Math.ceil(want / 0.2));
     const e0 = this.e, n0 = this.n;
@@ -68,7 +77,7 @@ export class Walker {
     const lim = this.half - 30;
     if (Math.abs(this.e) > lim || Math.abs(this.n) > lim) { this.e = Math.max(-lim, Math.min(lim, this.e)); this.n = Math.max(-lim, Math.min(lim, this.n)); out.edge = true; }
     const got = Math.hypot(this.e - e0, this.n - n0);
-    out.moved = got > 1e-4;
+    out.moved = air || got > 1e-4;
     if (got < want * 0.3) {
       this.blockT += dt;
       if (this.blockT > 0.25) {

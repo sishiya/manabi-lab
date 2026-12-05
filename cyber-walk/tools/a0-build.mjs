@@ -1,4 +1,4 @@
-// a0-build.mjs — 段階A0: 試す駅のまわり（±half m）の PLATEAU LOD1 と OSM（OpenFreeMap z14）を
+// a0-build.mjs — 段階A0: 街のまわり（±half m）の PLATEAU LOD1 と OSM（OpenFreeMap z14）を
 // 同じ東・北・上の座標にそろえ、ずれ・地面の高さ・高架を測る。結果は out/a0.json（上から見る図 a0-view.html が読む）。
 // 使い方: node cyber-walk/tools/a0-build.mjs
 import fs from 'node:fs';
@@ -7,9 +7,11 @@ import {
   OUT, cachedFetch, decodeMVT, tile2lonlat, lonlat2tile, makeENU, lonlat2enu, ecef2llh,
   parseB3dm, dracoReady, decodeDracoPrimitive, UA } from './lib-geo.mjs';
 
-const start = JSON.parse(fs.readFileSync(new URL('../local-start.json', import.meta.url), 'utf8'));
+// 場所の設定: node cyber-walk/tools/a0-build.mjs cyber-walk/tools/places/<id>.json
+const start = JSON.parse(fs.readFileSync(process.argv[2] || new URL('./places/shibuya.json', import.meta.url), 'utf8'));
+const ID = start.id;
 const HALF = start.half || 600;
-const GEOID = start.geoid;   // 試す市のジオイド高（god-view/data/plateau-bldg.js の索引の値。local-start.json）
+const GEOID = start.geoid;   // その市のジオイド高（god-view/data/plateau-bldg.js の索引の値）
 
 // --- 1. OpenFreeMap: 駅の位置（OSM の railway station の点） ---
 const tj = JSON.parse(await (await fetch('https://tiles.openfreemap.org/planet', { headers: UA })).text());
@@ -18,7 +20,7 @@ const [cx, cy] = lonlat2tile(14, start.lon, start.lat);
 const tiles = [];
 for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
   const x = cx + dx, y = cy + dy;
-  const buf = await cachedFetch(tileUrl.replace('{z}', 14).replace('{x}', x).replace('{y}', y), `ofm-14-${x}-${y}.pbf`);
+  const buf = await cachedFetch(tileUrl.replace('{z}', 14).replace('{x}', x).replace('{y}', y), `${ID}-ofm-14-${x}-${y}.pbf`);
   tiles.push({ x, y, L: decodeMVT(buf, ['poi', 'building', 'transportation', 'water', 'transportation_name']) });
 }
 let st = null;
@@ -30,7 +32,10 @@ for (const t of tiles) for (const f of (t.L.poi?.features || [])) {
   }
 }
 if (!st) throw new Error('駅が見つからない');
-const enu = makeENU(st.lon, st.lat);
+// 原点: 設定に origin があればそこ（例: 交差点のまん中）、なければ駅の点
+const O = start.origin || st;
+const enu = makeENU(O.lon, O.lat);
+const stEN = lonlat2enu(enu, st.lon, st.lat, 0);
 const inBox = (e, n, m = 0) => Math.abs(e) <= HALF + m && Math.abs(n) <= HALF + m;
 
 // --- 2. OSM の線と建物を ENU（地面は楕円体高 0 の面に置く。2次元だけ使う） ---
@@ -59,12 +64,12 @@ for (const t of tiles) {
 }
 
 // --- 3. PLATEAU LOD1: ±half にかかる末端のタイルを読む ---
-const tsUrl = start.plateauLod1;   // 試す市の PLATEAU LOD1（local-start.json。索引は god-view/data/plateau-bldg.js）
-const ts = JSON.parse(await cachedFetch(tsUrl + 'tileset.json', 'plateau-lod1-tileset.json'));
+const tsUrl = start.plateauLod1;   // その市の PLATEAU LOD1（索引は god-view/data/plateau-bldg.js）
+const ts = JSON.parse(await cachedFetch(tsUrl + 'tileset.json', `${ID}-plateau-lod1-tileset.json`));
 const D = 180 / Math.PI;
 const cornerLL = (e, n) => { // ENU の角 → だいたいの経緯度（タイル選びだけに使う）
-  const dLat = n / 111320, dLon = e / (111320 * Math.cos(st.lat / D));
-  return [st.lon + dLon, st.lat + dLat];
+  const dLat = n / 111320, dLon = e / (111320 * Math.cos(O.lat / D));
+  return [O.lon + dLon, O.lat + dLat];
 };
 const [w, s] = cornerLL(-HALF, -HALF), [e, n] = cornerLL(HALF, HALF);
 const leaves = [];
@@ -78,7 +83,7 @@ await dracoReady();
 const bldgs = [];
 let fmt = null;
 for (const uri of leaves) {
-  const b = parseB3dm(await cachedFetch(tsUrl + uri, 'plateau-lod1-' + path.basename(uri)));
+  const b = parseB3dm(await cachedFetch(tsUrl + uri, `${ID}-plateau-lod1-` + path.basename(uri)));
   const rtc = b.glb.json.extensions?.CESIUM_RTC?.center || b.ft.RTC_CENTER || [0, 0, 0];
   fmt = fmt || { b3dm: true, extensionsUsed: b.glb.json.extensionsUsed, rtc: !!b.glb.json.extensions?.CESIUM_RTC, nodes: b.glb.json.nodes };
   const per = new Map();
@@ -122,7 +127,7 @@ const pct = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.mi
 const z0s = bldgs.map(b => b.z0);
 let gsi = null;
 try {
-  const r = await (await fetch(`https://cyberjapandata2.gsi.go.jp/general/dem/scripts/getelevation.php?lon=${st.lon}&lat=${st.lat}&outtype=JSON`)).json();
+  const r = await (await fetch(`https://cyberjapandata2.gsi.go.jp/general/dem/scripts/getelevation.php?lon=${O.lon}&lat=${O.lat}&outtype=JSON`)).json();
   gsi = { elevation: r.elevation, src: r.hsrc };
 } catch (err) { gsi = { error: String(err) }; }
 // 4b. ずれ: OSM の建物の重心 → いちばん近い PLATEAU の箱の重心（15 m 以内、面積が 0.6〜1.6 倍のものだけ）
@@ -150,7 +155,8 @@ const offset = {
 // 4c. 高架・橋（OSM の brunnel=bridge）の線路と道路
 const bridges = osm.roads.filter(r => r.b === 'bridge' && r.pts.some(p => inBox(p[0], p[1], 0)));
 const summary = {
-  station: { name: st.name, lon: +st.lon.toFixed(6), lat: +st.lat.toFixed(6) },
+  station: { name: st.name, lon: +st.lon.toFixed(6), lat: +st.lat.toFixed(6), e: +stEN[0].toFixed(1), n: +stEN[1].toFixed(1) },
+  origin: { lon: O.lon, lat: O.lat },
   half: HALF, leaves: leaves.length, format: fmt,
   plateau: { buildings: bldgs.length, withRoof: pb.length, triangles: bldgs.reduce((s, b) => s + b.tri.length, 0),
     heightHow: Object.entries(bldgs.reduce((m, b) => (m[b.how] = (m[b.how] || 0) + 1, m), {})),
@@ -162,5 +168,5 @@ const summary = {
   offset,
 };
 console.log(JSON.stringify(summary, null, 1));
-fs.writeFileSync(path.join(OUT, 'a0.json'), JSON.stringify({ summary, bldgs, osm }));
-console.log('wrote', path.join(OUT, 'a0.json'), (fs.statSync(path.join(OUT, 'a0.json')).size / 1e6).toFixed(1), 'MB');
+fs.writeFileSync(path.join(OUT, `${ID}-a0.json`), JSON.stringify({ summary, bldgs, osm }));
+console.log('wrote', path.join(OUT, `${ID}-a0.json`), (fs.statSync(path.join(OUT, `${ID}-a0.json`)).size / 1e6).toFixed(1), 'MB');

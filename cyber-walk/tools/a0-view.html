@@ -20,7 +20,7 @@
 'use strict';
 const cv = document.getElementById('cv'), cx = cv.getContext('2d');
 let D = null, scale = 0.7, ox = 0, oy = 0;
-fetch('out/a0.json').then(r => r.json()).then(d => { D = d; info(); draw(); });
+fetch('out/' + (new URLSearchParams(location.search).get('id') || 'shibuya') + '-a0.json').then(r => r.json()).then(d => { D = d; info(); draw(); });
 function info() {
   const s = D.summary;
   document.getElementById('info').innerHTML =

@@ -4,7 +4,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildCity, LOOKS, BG, label } from './city.js';
+import { buildCity, LOOKS, BG, label, loadPhoto } from './city.js';
+import { Minimap } from './minimap.js';
 import { Walls, Walker, EYE, REAL, KEYS, DASH } from './walk.js';
 
 const $ = id => document.getElementById(id);
@@ -12,11 +13,10 @@ const cv = $('cv');
 const HOW = ['点群（測量で取った点の集まり）の中央値', '航空写真から図にした、いちばん高い所', '測れなかったので一律 3 m'];
 
 // ---------- 読みこむ街 ----------
-// 手元（試す駅）のデータは data-local/（Git に入れない）。公開する街は data/places.json に並べる。
+// 街は data/places.json に並べる（?p=<id> で選ぶ。なければ最初の街）
 async function loadPack() {
   const want = new URLSearchParams(location.search).get('p');
   const tryJson = async u => { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch { return null; } };
-  if (!want || want === 'local') { const p = await tryJson('data-local/local.json'); if (p) return p; }
   const list = (await tryJson('data/places.json')) || [];
   const pl = list.find(x => x.id === want) || list[0];
   return pl ? tryJson(`data/${pl.id}.json`) : null;
@@ -66,7 +66,7 @@ function resize() {
 }
 
 // ---------- 見た目の切りかえ ----------
-let lookKey = 'w';
+let lookKey = 'w', photoState = null;
 function setLook(k) {
   lookKey = k; const L = LOOKS[k];
   const P = city.setLook(L); // 駅の箱はいつも すける見た目（通りぬけられる）
@@ -74,12 +74,21 @@ function setLook(k) {
   if (nameSprite) nameSprite.material.color.set(P.label);
   P.road.forEach((c, i) => document.documentElement.style.setProperty('--k' + i, '#' + c.toString(16).padStart(6, '0'))); // 凡例の色
   [bloom.strength, bloom.radius, bloom.threshold] = L.bloom;
+  bloom.enabled = L.bloom[0] > 0;
+  $('photoCredit').hidden = L.mode !== 4;
+  $('app').classList.toggle('photo', L.mode === 4); // 明るい空でも文字が読めるように
+  $('legend').hidden = L.mode === 4; // 写真では光る道を引かない
+  if (L.mode === 4 && !photoState) { // 空中写真は、はじめて「写真」にしたときだけ読む
+    photoState = 'loading'; status('空中写真を読みこみ中…'); statusT = 20;
+    loadPhoto(M, () => { photoState = 'done'; status('空中写真を読みこみました'); dirty = true; kick(); });
+  }
   for (const b of $('look').children) b.classList.toggle('on', b.dataset.k === k);
   dirty = true; kick();
 }
 
 // ---------- 歩く ----------
 const walls = new Walls(pack.bldgs);
+const mini = new Minimap($('mini'), pack);
 const me = new Walker(walls, M.start, M.half);
 function setSpeed(m) {
   me.mul = m;
@@ -89,7 +98,7 @@ function setSpeed(m) {
 // ---------- 画面の文字 ----------
 const card = (main, sub) => { $('cardMain').innerHTML = main; $('cardSub').textContent = sub; };
 function startCard() {
-  card(`<b>${esc(station ? station.n : M.name)}</b> の前に立っています`, '地面にさわると歩く・なぞって見まわす・建物にさわると高さ');
+  card(`<b>${esc(M.label || M.name)}</b> に立っています`, '地面にさわると歩く・なぞって見まわす・建物にさわると高さ');
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let statusT = 0;
@@ -103,7 +112,7 @@ function showBuilding(id) {
   const use = b.u && b.u !== '不明' ? `　${esc(b.u)}` : '';
   const nm = b.n ? `${esc(b.n)}　` : '';
   if (b.pass) card(`${nm}高さ <b>${b.h.toFixed(1)} m</b>${use}`, 'データでは駅全体が1つの箱。ここでは通りぬけられるようにした');
-  else card(`${nm}高さ <b>${b.h.toFixed(1)} m</b>${use}`, `測り方: ${HOW[b.m] ?? 'データに書いてない'}（${b.y || '—'}年）`);
+  else card(`${nm}高さ <b>${b.h.toFixed(1)} m</b>${use}`, `測り方: ${HOW[b.m] ?? 'データに書いてない'}（${b.y >= 1000 ? b.y + '年' : '調べた年の記録なし'}）`);
   dirty = true; kick();
 }
 
@@ -111,10 +120,11 @@ function showBuilding(id) {
 const city2 = M.plateau.city ? `${M.plateau.city}（${M.plateau.year}年度）` : '';
 const SRC = [
   `建物: 3D都市モデル（Project PLATEAU）${city2}を加工して作成（<a href="https://www.mlit.go.jp/plateau/site-policy/" target="_blank" rel="noopener">利用条件</a>）`,
+  `空中写真（「写真」のときだけ）: <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>（シームレス空中写真）`,
   `道・線路・川: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>`,
 ];
 // 画面の下は短く（全文は「このアプリについて」）
-$('credit').innerHTML = '建物 © 3D都市モデル PLATEAU（加工）　道 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors・<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>　<button id="srcBtn" class="link">出典</button>';
+$('credit').innerHTML = '建物 © 3D都市モデル PLATEAU（加工）　道 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors・<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a><span id="photoCredit" hidden>　写真 <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a></span>　<button id="srcBtn" class="link">出典</button>';
 $('srcList').innerHTML = SRC.map(s => `<li>${s}</li>`).join('') +
   '<li>描画: <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a>（MIT）</li>' +
   '<li>このアプリはデータを加工して表示しています。国土交通省や市が作ったものではありません。</li>';
@@ -169,6 +179,7 @@ function setDash(on) {
 addEventListener('keydown', e => {
   if (e.target.closest?.('dialog')) return;
   if (e.key === 'Shift') { setDash(true); return; }
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) { me.jump(); kick(); } return; }
   if (!KEYS.has(e.code)) return;
   e.preventDefault(); me.keys.add(e.code); kick();
 });
@@ -176,11 +187,11 @@ addEventListener('keyup', e => { if (e.key === 'Shift') setDash(false); me.keys.
 addEventListener('blur', () => { me.keys.clear(); setDash(false); });
 
 // ---------- 操作の設定（見まわしの上下・左右の反転。この端末に残す） ----------
-const opt = (() => { try { return { invX: false, invY: false, ...JSON.parse(localStorage.getItem('cyber-walk-opt') || '{}') }; } catch { return { invX: false, invY: false }; } })();
+const opt = (() => { try { return { invX: true, invY: true, ...JSON.parse(localStorage.getItem('cyber-walk-opt2') || '{}') }; } catch { return { invX: true, invY: true }; } })();
 $('invX').checked = opt.invX; $('invY').checked = opt.invY;
 for (const k of ['invX', 'invY']) $(k).addEventListener('change', () => {
   opt[k] = $(k).checked;
-  try { localStorage.setItem('cyber-walk-opt', JSON.stringify(opt)); } catch {}
+  try { localStorage.setItem('cyber-walk-opt2', JSON.stringify(opt)); } catch {}
 });
 $('optBtn').addEventListener('click', () => { me.keys.clear(); setDash(false); $('opts').showModal(); });
 
@@ -212,9 +223,10 @@ function frame(now) {
   const due = now - lastDraw > 32;
   if (r.moved || me.moving || marker.visible || dirty || (rain && due)) {
     lastDraw = now; city.tick(now / 1000, me.e, me.n);
-    camera.position.set(me.e, EYE, -me.n);
+    camera.position.set(me.e, EYE + me.y, -me.n);
     camera.rotation.set(me.pitch, me.yaw, 0);
     composer.render();
+    mini.draw(me);
     dirty = false;
   }
   if (anim || dirty) requestAnimationFrame(frame); else running = false;
@@ -224,4 +236,4 @@ Power.on({ pause() { paused = true; me.keys.clear(); }, resume() { paused = fals
 addEventListener('resize', resize);
 setLook('w'); setSpeed(5); startCard();
 resize();
-window.__cw = { me, camera, bloom, city, renderer, composer, pick, setLook, showBuilding, render: () => { dirty = true; kick(); } };
+window.__cw = { me, mini, camera, bloom, city, renderer, composer, pick, setLook, showBuilding, render: () => { dirty = true; kick(); } };
