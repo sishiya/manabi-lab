@@ -1,5 +1,6 @@
 // 歩く: 目の高さのカメラ、行き先へ歩く、キー、ぶつかり判定（建物の足もとの線と、人の円）。
 // 座標は 東 e・北 n（m）。向き yaw は 0 = 北、左回りが正。
+export const DASH = 3; // Shift を押しているあいだの倍率
 export const EYE = 1.6, REAL = 1.3, R = 0.6; // 目の高さ・本当に歩く速さ（m/s）・壁の手前で止まる距離（人の半径＋少し）
 const CELL = 16;
 
@@ -38,9 +39,9 @@ export class Walker {
     this.walls = walls; this.half = half;
     this.e = start.e; this.n = start.n; this.pitch = -0.02;
     this.yaw = start.look ? Math.atan2(-(start.look[0] - start.e), start.look[1] - start.n) : 0;
-    this.mul = 5; this.target = null; this.keys = new Set(); this.blockT = 0;
+    this.mul = 5; this.dash = false; this.target = null; this.keys = new Set(); this.blockT = 0;
   }
-  get speed() { return REAL * this.mul; }
+  get speed() { return REAL * this.mul * (this.dash ? DASH : 1); }
   get moving() { return !!this.target || [...this.keys].some(k => MOVE[k] || TURN[k]); }
   // 1コマぶん進める。戻り値: { moved, blocked, edge }
   update(dt) {

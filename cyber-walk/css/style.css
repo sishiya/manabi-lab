@@ -11,7 +11,8 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); 
 
 #top { position: absolute; left: var(--gap2); top: var(--gap2); right: var(--gap2); display: flex; gap: var(--gap); align-items: center; pointer-events: none; }
 #top h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: .08em; color: var(--cyan); text-shadow: 0 0 8px #4fd6ff88; }
-#top button { pointer-events: auto; margin-left: auto; }
+#top button { pointer-events: auto; }
+#optBtn { margin-left: auto; }
 
 button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; min-height: 36px; cursor: pointer; }
 button.ghost { background: var(--panel); }
@@ -48,6 +49,9 @@ dialog details { margin: var(--gap) 0; border-top: 1px solid var(--line); paddin
 dialog summary { cursor: pointer; font-weight: 700; }
 dialog a { color: var(--cyan); }
 dialog form { margin-top: var(--gap2); text-align: right; }
+dialog .check label { display: flex; gap: var(--gap); align-items: center; min-height: 36px; cursor: pointer; }
+dialog .check input { width: 20px; height: 20px; }
+dialog .note { color: var(--dim); font-size: 13px; }
 
 @media (max-width: 600px) {
   #hud { bottom: 44px; }

@@ -15,6 +15,7 @@
 
   <header id="top">
     <h1>電脳の街を歩く</h1>
+    <button id="optBtn" class="ghost">操作</button>
     <button id="aboutBtn" class="ghost">このアプリについて</button>
   </header>
   <p id="legend"><span class="key" style="--c:var(--k0)"></span>道 <span class="key" style="--c:var(--k1)"></span>線路 <span class="key" style="--c:var(--k2)"></span>高架・橋</p>
@@ -26,7 +27,7 @@
     </div>
     <div id="ctl">
       <div id="look" class="seg" role="group" aria-label="光らせ方">
-        <button data-k="a" class="on">青い輪郭</button><button data-k="m">データの雨</button><button data-k="g">すける雨</button>
+        <button data-k="w" class="on">文字の滝</button><button data-k="s">スキャン</button><button data-k="n">近くだけ</button><button data-k="m">データの雨</button>
       </div>
       <div id="speed" class="seg" role="group" aria-label="歩く速さ">
         <button data-s="5" class="on">早歩き ×5</button><button data-s="1">本当の速さ</button>
@@ -38,13 +39,21 @@
   <footer id="credit"></footer>
 </div>
 
+<dialog id="opts">
+  <h2>操作</h2>
+  <p class="check"><label><input type="checkbox" id="invX"> ドラッグの左右を反転する</label></p>
+  <p class="check"><label><input type="checkbox" id="invY"> ドラッグの上下を反転する</label></p>
+  <p class="note">歩く速さはふつう「早歩き」（本当の歩く速さの 5 倍）。<b>Shift</b> を押しているあいだは、さらに 3 倍のダッシュ。</p>
+  <form method="dialog"><button class="primary">とじる</button></form>
+</dialog>
+
 <dialog id="about">
   <h2>このアプリについて</h2>
   <p>本物の街を、<b>地図のデータだけ</b>で作りなおしました。写真は画面に出していません。データにない看板・木・人は、この街にはありません。</p>
   <details><summary>建物の箱はどうやって作った？</summary>
     <p>国の 3D 都市モデル「PLATEAU」の、いちばん簡単な形（LOD1）を使っています。建物を真上から見た形を、測った高さまで地面からまっすぐ持ち上げた箱です。高さは多くの建物で、測量で取った点の集まり（点群）の中央値です。測れなかった建物は一律 3 m です。</p>
     <p>建物の中・屋根の形・ひさしはありません。駅のように高架の下に道がある所も、データでは 1 つの箱です。この画面では駅の箱だけ、通りぬけられるようにしています。</p>
-    <p>緑の見た目で壁を流れ落ちる数字は、その建物の測った高さと調べた年です（例「12.3m/2023/」）。</p>
+    <p>壁を流れ落ちる数字は、その建物の測った高さと調べた年です（例「12.3m/2023/」）。</p>
     <p>地面は平らにして、箱はそこから測った高さまで立てています（本当の地面の高低差は描いていません）。高さ 1 m 未満の箱は省いています。</p>
   </details>
   <details><summary>道・線路・川は？</summary>
@@ -52,7 +61,7 @@
   </details>
   <details><summary>うごかし方</summary>
     <p>地面をクリック（タップ）するとそこまで歩きます。ドラッグで見まわします。キーボードは W・A・S・D と矢印。建物にさわると、その高さと測り方が出ます。建物には入れません。</p>
-    <p>ふつうは本当の歩く速さ（秒速 1.3 m）の 5 倍で進みます。「本当の速さ」に切りかえられます。</p>
+    <p>ふつうは本当の歩く速さ（秒速 1.3 m）の 5 倍で進みます。「本当の速さ」に切りかえられます。Shift を押しているあいだは、さらに 3 倍のダッシュです。ドラッグの向きは「操作」で反転できます。</p>
   </details>
   <details id="srcDetails"><summary>おもな出どころ</summary>
     <ul id="srcList"></ul>

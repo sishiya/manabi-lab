@@ -5,7 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildCity, LOOKS, BG, label } from './city.js';
-import { Walls, Walker, EYE, REAL, KEYS } from './walk.js';
+import { Walls, Walker, EYE, REAL, KEYS, DASH } from './walk.js';
 
 const $ = id => document.getElementById(id);
 const cv = $('cv');
@@ -66,7 +66,7 @@ function resize() {
 }
 
 // ---------- 見た目の切りかえ ----------
-let lookKey = 'a';
+let lookKey = 'w';
 function setLook(k) {
   lookKey = k; const L = LOOKS[k];
   const P = city.setLook(L); // 駅の箱はいつも すける見た目（通りぬけられる）
@@ -145,7 +145,8 @@ cv.addEventListener('pointermove', e => {
   const dx = e.clientX - down.x, dy = e.clientY - down.y;
   if (!down.moved && Math.hypot(dx, dy) < 6) return;
   down.moved = true; cv.classList.add('drag');
-  me.yaw += dx * 0.0045; me.pitch = Math.max(-1.3, Math.min(1.3, me.pitch + dy * 0.0045));
+  me.yaw += dx * 0.0045 * (opt.invX ? -1 : 1);
+  me.pitch = Math.max(-1.3, Math.min(1.3, me.pitch + dy * 0.0045 * (opt.invY ? -1 : 1)));
   down.x = e.clientX; down.y = e.clientY;
   dirty = true; kick();
 });
@@ -160,12 +161,28 @@ cv.addEventListener('pointerup', e => {
   down = null; kick();
 });
 cv.addEventListener('pointercancel', () => { down = null; cv.classList.remove('drag'); });
+function setDash(on) {
+  if (me.dash === on) return;
+  me.dash = on;
+  if (on) status(`ダッシュ（秒速 ${(REAL * me.mul * DASH).toFixed(1)} m）`);
+}
 addEventListener('keydown', e => {
-  if (!KEYS.has(e.code) || e.target.closest?.('dialog')) return;
+  if (e.target.closest?.('dialog')) return;
+  if (e.key === 'Shift') { setDash(true); return; }
+  if (!KEYS.has(e.code)) return;
   e.preventDefault(); me.keys.add(e.code); kick();
 });
-addEventListener('keyup', e => me.keys.delete(e.code));
-addEventListener('blur', () => me.keys.clear());
+addEventListener('keyup', e => { if (e.key === 'Shift') setDash(false); me.keys.delete(e.code); });
+addEventListener('blur', () => { me.keys.clear(); setDash(false); });
+
+// ---------- 操作の設定（見まわしの上下・左右の反転。この端末に残す） ----------
+const opt = (() => { try { return { invX: false, invY: false, ...JSON.parse(localStorage.getItem('cyber-walk-opt') || '{}') }; } catch { return { invX: false, invY: false }; } })();
+$('invX').checked = opt.invX; $('invY').checked = opt.invY;
+for (const k of ['invX', 'invY']) $(k).addEventListener('change', () => {
+  opt[k] = $(k).checked;
+  try { localStorage.setItem('cyber-walk-opt', JSON.stringify(opt)); } catch {}
+});
+$('optBtn').addEventListener('click', () => { me.keys.clear(); setDash(false); $('opts').showModal(); });
 
 $('look').addEventListener('click', e => { const k = e.target.dataset.k; if (k) setLook(k); });
 $('speed').addEventListener('click', e => { const s = +e.target.dataset.s; if (s) { setSpeed(s); status(s === 1 ? `本当の歩く速さ（秒速 ${REAL} m）` : `本当の歩く速さの ${s} 倍（秒速 ${(REAL * s).toFixed(1)} m）`); } });
@@ -194,7 +211,7 @@ function frame(now) {
   const anim = me.moving || marker.visible || statusT > 0 || rain;
   const due = now - lastDraw > 32;
   if (r.moved || me.moving || marker.visible || dirty || (rain && due)) {
-    lastDraw = now; city.tick(now / 1000);
+    lastDraw = now; city.tick(now / 1000, me.e, me.n);
     camera.position.set(me.e, EYE, -me.n);
     camera.rotation.set(me.pitch, me.yaw, 0);
     composer.render();
@@ -205,6 +222,6 @@ function frame(now) {
 Power.on({ pause() { paused = true; me.keys.clear(); }, resume() { paused = false; dirty = true; kick(); } });
 
 addEventListener('resize', resize);
-setLook('a'); setSpeed(5); startCard();
+setLook('w'); setSpeed(5); startCard();
 resize();
 window.__cw = { me, camera, bloom, city, renderer, composer, pick, setLook, showBuilding, render: () => { dirty = true; kick(); } };

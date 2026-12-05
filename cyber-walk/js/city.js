@@ -5,18 +5,20 @@ import * as THREE from 'three';
 // 色の組（青い街・緑の街）。道・線路・高架の3色は凡例と同じ
 export const PALS = {
   blue: { bg: 0x050a1a, edge: 0x4fd6ff, sel: 0xffe2a8, grid: 0x5aa0e8, base: 0x07101f, road: [0x3f8fd8, 0xff5fd2, 0xffc640], water: 0x0f3f8f, label: 0xa8e2ff },
-  green: { bg: 0x010603, edge: 0x3cff7e, sel: 0xf2ffe0, grid: 0x2fbf5c, base: 0x020a05, road: [0x1f9e4c, 0xb8ff3c, 0xfff27a], water: 0x0b3a22, label: 0x9dffbf },
+  green: { bg: 0x010603, edge: 0x3cff7e, sel: 0xf2ffe0, grid: 0x2fbf5c, base: 0x020a05, road: [0x1f9e4c, 0xb8ff3c, 0xfff27a], water: 0x0b3a22, label: 0x5fc983 },
 };
 // 光らせ方の3案（画面の中で切りかえる）。rain = 壁を流れ落ちる数字（その建物の測った高さと調べた年）
 export const LOOKS = {
-  a: { name: '青い輪郭', pal: 'blue', add: false, face: 0x0a1a3c, faceA: 1.0, width: 1.6, halo: 0.45, rain: 0, bloom: [0.7, 0.1, 0.7] },
-  m: { name: 'データの雨', pal: 'green', add: false, face: 0x02120a, faceA: 1.0, width: 1.0, halo: 0.15, rain: 1, bloom: [0.8, 0.15, 0.55] },
-  g: { name: 'すける雨', pal: 'green', add: true, face: 0x0c5a2a, faceA: 0.05, width: 0.9, halo: 0.05, edgeK: 0.35, rain: 0.7, bloom: [0.6, 0.15, 0.6] },
+  // mode 0 = 箱を描く、1〜3 = 面も線も描かない（すけて、壁は数字・足もとの光・スキャンだけで伝える）
+  m: { name: 'データの雨', pal: 'green', mode: 0, add: false, face: 0x02120a, faceA: 1.0, width: 1.0, halo: 0.15, rain: 1, rainBg: 0.07, near: [35, 150], bloom: [0.8, 0.15, 0.55] },
+  w: { name: '文字の滝', pal: 'green', mode: 1, rain: 1, rainBg: 0.0, near: [20, 85], base: 0.16, bloom: [0.75, 0.2, 0.45] },
+  s: { name: 'スキャン', pal: 'green', mode: 2, rain: 0.2, rainBg: 0.0, near: [10, 35], base: 0.1, bloom: [0.8, 0.2, 0.45] },
+  n: { name: '近くだけ', pal: 'green', mode: 3, rain: 1, rainBg: 0.04, near: [10, 32], base: 0.2, bloom: [0.75, 0.2, 0.45] },
 };
 export const BG = new THREE.Color(PALS.blue.bg);
 const FOG = 380; // m（このあたりで紺に溶ける）
 const U = { // いくつもの材質で同じものを使う
-  bg: { value: BG }, fog: { value: FOG }, half: { value: 600 }, time: { value: 0 },
+  bg: { value: BG }, fog: { value: FOG }, half: { value: 600 }, time: { value: 0 }, mode: { value: 0 }, cam: { value: new THREE.Vector3() },
   grid: { value: new THREE.Color() }, base: { value: new THREE.Color() }, water: { value: new THREE.Color() },
   road: { value: [new THREE.Color(), new THREE.Color(), new THREE.Color()] },
 };
@@ -85,7 +87,8 @@ function buildingMaterial(glyph) {
   return new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
     uniforms: {
-      ...fogU(), uTime: U.time, uGlyph: { value: glyph },
+      ...fogU(), uTime: U.time, uGlyph: { value: glyph }, uMode: U.mode, uCam: U.cam,
+      uRainBg: { value: 0.07 }, uNear: { value: new THREE.Vector2(35, 150) }, uBaseK: { value: 0 },
       uFace: { value: new THREE.Color() }, uFaceA: { value: 1 }, uEdge: { value: new THREE.Color() },
       uWidth: { value: 1.5 }, uHalo: { value: 0.4 }, uAdd: { value: 0 }, uEdgeK: { value: 1 }, uRain: { value: 0 },
       uSel: { value: -1 }, uSelCol: { value: new THREE.Color() }, uDpr: { value: 1 },
@@ -101,7 +104,7 @@ function buildingMaterial(glyph) {
       }`,
     fragmentShader: /* glsl */`
       ${COMMON}
-      uniform vec3 uFace, uEdge, uSelCol; uniform float uFaceA, uWidth, uHalo, uAdd, uSel, uDpr, uEdgeK, uRain, uTime;
+      uniform vec3 uFace, uEdge, uSelCol, uCam; uniform float uFaceA, uWidth, uHalo, uAdd, uSel, uDpr, uEdgeK, uRain, uTime, uMode, uRainBg, uBaseK; uniform vec2 uNear;
       uniform sampler2D uGlyph;
       varying vec4 vEdge; varying float vBid; varying float vDist; varying float vY; varying vec2 vXZ; varying vec2 vData;
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -132,9 +135,30 @@ function buildingMaterial(glyph) {
         float k = mod(c.y + floor(seed * 11.0), 11.0);
         vec2 uv = vec2((glyphIndex(k) + lp.x) / 13.0, lp.y);
         float a = textureGrad(uGlyph, uv, dFdx(cst) / vec2(13.0, 1.0), dFdy(cst) / vec2(13.0, 1.0)).a;
-        return a * (0.07 + 0.93 * trail);                  // 頭が通っていない所もうすく見える
+        return a * (uRainBg + (1.0 - uRainBg) * trail);    // 頭が通っていない所もうすく見える（案による）
+      }
+      // 自分から広がる光の輪（スキャン）: 輪の上と、通ったあとの残り火
+      float scanAt(vec2 xz) {
+        float R = mod(uTime * 28.0, 160.0), x = distance(xz, uCam.xz) - R;
+        return (exp(-x * x / 0.8) + (x < 0.0 ? 0.3 * exp(x / 9.0) : 0.0)) * (1.0 - R / 160.0);
       }
       void main() {
+        bool sel = abs(vBid - uSel) < 0.5;
+        if (uMode > 0.5) {
+          // 面も線も描かない。壁は 数字の雨・足もとにたまる光・スキャンの輪 だけで見せる（外向きの面だけ）
+          if (vEdge.z < 0.0) discard; // 屋根は描かない
+          vec2 st = vEdge.xy;
+          float near = 1.0 - smoothstep(uNear.x, uNear.y, vDist);
+          float hd = 0.0, rn = rain(st, vEdge.w, hd) * uRain * near;
+          float base = uBaseK * exp(-st.y / 0.7) * (0.12 + 0.88 * near); // 足もとにたまる光（遠くは弱く: 重なって白く飛ばない）
+          float sc = uMode > 1.5 && uMode < 2.5 ? scanAt(vXZ) * 1.6 * (1.0 - smoothstep(0.0, 25.0, st.y) * 0.5) : 0.0;
+          float f = fogK(vDist, vXZ);
+          vec3 col = sel ? uSelCol : uEdge;
+          if (sel) { rn = max(rn, rain(st, vEdge.w, hd) * 0.8); base *= 2.0; }
+          vec3 c = col * (rn * (1.0 + hd) + base + sc) + vec3(0.85, 1.0, 0.9) * hd * rn * 0.6;
+          gl_FragColor = vec4(c * (1.0 - f), 1.0);
+          return;
+        }
         float edge = 0.0, halo = 0.0, rn = 0.0, head = 0.0;
         if (vEdge.z > 0.0) {
           vec2 st = vEdge.xy, fw = max(fwidth(st), vec2(1e-4));
@@ -142,7 +166,7 @@ function buildingMaterial(glyph) {
           edge = 1.0 - smoothstep(uWidth - 0.6, uWidth + 0.6, d);
           halo = uHalo * exp(-d / (uWidth * 4.0));
           if (uRain > 0.0) {
-            rn = rain(st, vEdge.w, head) * uRain * (1.0 - smoothstep(35.0, 150.0, vDist));
+            rn = rain(st, vEdge.w, head) * uRain * (1.0 - smoothstep(uNear.x, uNear.y, vDist));
           } else {
             // 近くの壁だけ、2 m ごとのうすい目盛り（ものさし。階の線ではない）
             vec2 q = abs(fract(st / 2.0 - 0.5) - 0.5) * 2.0 / fw;
@@ -152,7 +176,6 @@ function buildingMaterial(glyph) {
             halo = max(halo, max(gl * 0.22 * (1.0 - smoothstep(8.0, 30.0, vDist)), g1 * 0.45 * (1.0 - smoothstep(2.0, 6.0, vDist)))); // とても近いと 1 m ごと
           }
         }
-        bool sel = abs(vBid - uSel) < 0.5;
         vec3 ec = sel ? uSelCol : uEdge;
         float up = clamp(vY / 45.0, 0.0, 1.0);
         vec3 face = uFace * (0.6 + 0.6 * up) * (sel ? 2.2 : 1.0);
@@ -171,18 +194,20 @@ function buildingMaterial(glyph) {
   });
 }
 
-// pass = 駅の箱（通りぬけられる）: いつも すける見た目
+// pass = 駅の箱（通りぬけられる）: 箱を描く案では いつも すける見た目
 function applyLook(mat, look, pass) {
-  const P = PALS[look.pal], u = mat.uniforms;
-  const add = pass || look.add;
-  u.uFace.value.set(pass ? (look.pal === 'green' ? 0x0c5a2a : 0x123a8a) : look.face);
-  u.uFaceA.value = pass ? 0.07 : look.faceA;
-  u.uWidth.value = look.width; u.uHalo.value = look.halo; u.uAdd.value = add ? 1 : 0;
+  const P = PALS[look.pal], u = mat.uniforms, ghost = look.mode > 0;
+  const add = ghost || pass || look.add;
+  u.uFace.value.set(pass ? (look.pal === 'green' ? 0x0c5a2a : 0x123a8a) : (look.face ?? 0));
+  u.uFaceA.value = pass ? 0.07 : (look.faceA ?? 0);
+  u.uWidth.value = look.width ?? 1; u.uHalo.value = look.halo ?? 0; u.uAdd.value = add ? 1 : 0;
   u.uEdgeK.value = pass ? 0.3 : (look.edgeK ?? 1);
-  u.uRain.value = pass ? look.rain * 0.5 : look.rain;
+  u.uRain.value = pass && !ghost ? look.rain * 0.5 : look.rain;
+  u.uRainBg.value = look.rainBg ?? 0; u.uNear.value.set(...look.near); u.uBaseK.value = look.base ?? 0;
   u.uEdge.value.set(P.edge); u.uSelCol.value.set(P.sel);
   mat.transparent = add; mat.depthWrite = !add;
   mat.blending = add ? THREE.AdditiveBlending : THREE.NormalBlending;
+  mat.side = ghost ? THREE.FrontSide : THREE.DoubleSide; // 外向きの面だけ（裏から重ならない）
   mat.needsUpdate = true;
 }
 
@@ -191,18 +216,22 @@ function groundMesh(half) {
   const g = new THREE.PlaneGeometry(half * 2 + 1200, half * 2 + 1200);
   g.rotateX(-Math.PI / 2);
   const m = new THREE.ShaderMaterial({
-    uniforms: { ...fogU(), uGrid: U.grid, uBase: U.base },
+    uniforms: { ...fogU(), uGrid: U.grid, uBase: U.base, uMode: U.mode, uCam: U.cam, uTime: U.time },
     vertexShader: /* glsl */`
       varying vec2 vXZ; varying float vDist;
       void main() { vXZ = position.xz; vec4 mv = modelViewMatrix * vec4(position, 1.0); vDist = -mv.z; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: /* glsl */`
       ${COMMON}
-      uniform vec3 uGrid, uBase;
+      uniform vec3 uGrid, uBase, uCam; uniform float uMode, uTime;
       varying vec2 vXZ; varying float vDist;
       float grid(vec2 p, float step) { vec2 q = abs(fract(p / step - 0.5) - 0.5) * step / max(fwidth(p), vec2(1e-4)); return 1.0 - min(min(q.x, q.y), 1.0); }
       void main() {
         float g = grid(vXZ, 10.0) * 0.25 + grid(vXZ, 100.0) * 0.45;
         vec3 c = uBase + uGrid * 0.55 * g;
+        if (uMode > 1.5 && uMode < 2.5) { // スキャンの輪は地面も通る
+          float R = mod(uTime * 28.0, 160.0), x = distance(vXZ, uCam.xz) - R;
+          c += uGrid * (1.4 * exp(-x * x / 0.8) + (x < 0.0 ? 0.25 * exp(x / 9.0) : 0.0)) * (1.0 - R / 160.0);
+        }
         gl_FragColor = vec4(mix(c, uBg, fogK(vDist, vXZ)), 1.0);
       }`,
   });
@@ -315,9 +344,10 @@ export function buildCity(pack) {
       const P = PALS[look.pal];
       BG.set(P.bg); U.grid.value.set(P.grid); U.base.value.set(P.base); U.water.value.set(P.water);
       P.road.forEach((c, i) => U.road.value[i].set(c));
+      U.mode.value = look.mode;
       applyLook(matSolid, look, false); applyLook(matPass, look, true);
       return P;
     },
-    tick(t) { U.time.value = t; },
+    tick(t, e, n) { U.time.value = t; U.cam.value.set(e, 0, -n); },
   };
 }
