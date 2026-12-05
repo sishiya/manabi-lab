@@ -37,9 +37,9 @@
 | 建物の箱 | PLATEAU の試す市の 2023 年度 LOD1（3D Tiles。URL は `god-view/data/plateau-bldg.js` の索引） | 測った高さの箱 |
 | 道路・線路・川・駅 | OpenFreeMap のベクトルタイル z14（`transportation`・`water`・`poi`・`transportation_name`）。URL は版の日付が入るので毎回 TileJSON から | 地面の光る線 |
 
-- **利用条件（作る前に原文を読んで、出典の文をここに写す。いまは調べた要約）**:
-  - PLATEAU: 著作権は市。建物モデルは CC BY 4.0／ODbL／ODC-BY から選べる（PLATEAU サイトポリシー・OSM wiki、2026-12-05 調べ）。加工したら「〜を加工して作成」と書き、国が作ったように見せない。輪郭にするのは加工にあたる。
-  - OpenFreeMap: 登録・キーなし・商用可。出典「OpenFreeMap © OpenMapTiles Data from OpenStreetMap」。OSM は ODbL なので「© OpenStreetMap contributors」と著作権のページへのリンクも。
+- **利用条件（2026-12-05 原文を読んだ）**:
+  - PLATEAU: サイトは公共データ利用規約（CC BY 4.0 互換）。3D都市モデルの著作権は市。建物モデルは CC BY 4.0／ODbL／ODC-BY から選べる（PLATEAU サイトポリシー・OSM wiki、2026-12-05 調べ）。加工したら「〜を加工して作成」と書き、国が作ったように見せない。輪郭にするのは加工にあたる。
+  - OpenFreeMap: 登録・キーなし・商用可。出典「OpenFreeMap © OpenMapTiles Data from OpenStreetMap」（OpenFreeMap の部分は省いてよい）。手元へまとめて取るのは 1 回 3,000 タイル・50 MB・同時 4 本まで、User-Agent を付ける。OSM は ODbL なので「© OpenStreetMap contributors」と著作権のページへのリンクも。
 - god-view の部品（PLATEAU の索引・`js/mvt.js` の解読器）と、tilt-shift の道の網（`js/real/roads.js`）を写して使う。
 
 ## 作り方の比較（RULES 6章。2026-12-05 調べ）
@@ -51,7 +51,7 @@
 | 参考: World Explorer（three.js r161、MIT とされる。OpenFreeMap を 1 km ごとに Worker で組み立て） | — | 区画ごとの読みこみ・スマホの操作の参考 | 写すなら先にリポジトリのライセンスを確かめる |
 | 参考: Streets GL（MIT、WebGL2 自作） | 自前のタイルサーバー | 本物らしい OSM の 3D | 2024-09 から止まっている。自前のサーバーが要る |
 
-**選んだもの**: three.js（新しい版を importmap で。`lib/README.md` に足す）＋ 3d-tiles-renderer。理由: B-5 の見た目を思いどおりに作れて、PLATEAU をそのまま読める。
+**選んだもの**: three.js（`lib/three@0.185.1` を importmap で）。PLATEAU は前もって手元で小さくした自前の JSON にする（A0 で 1 km 四方 49 MB とわかったため、2026-12-05 に 3d-tiles-renderer をやめた）。理由: B-5 の見た目を思いどおりに作れて、スマホでも軽い。
 
 ## 技術の落とし穴（批判役 2026-12-05 の指摘から）
 - **地面の高さ**: 箱の底＝楕円体高＝ジオイド高（日本で 30〜40 m ほど）＋その場所の標高（数 m）。地面は「読みこんだ箱の底の高さの中央値」にする（地理院の標高1点でくらべる）。ECEF → 東・北・上への変換は CPU 側の倍精度で、タイルの group の行列に入れる。
@@ -67,7 +67,7 @@
 2. 上から見た図で、箱と道がずれないか測る（m）。地面の高さを決める。高架の線の扱いを決める。
 3. 手元に置くか、その場で読むかを決める。
 
-### 段階A1: 見た目と歩く（パソコン）
+### 段階A1: 見た目と歩く（パソコン） → 2026-12-05 動く。光らせ方の3案をユーザーが選ぶ。しくみは DEVNOTES の「A1 のしくみ」
 1. 目の高さのカメラ、最初の10秒（駅前・駅の方向・駅の名前・1行の案内）。
 2. 見た目: 暗い紺・光る輪郭・ブルーム・霧・地面の格子・高架。光らせ方の2〜3案を切りかえで。
 3. 歩く: クリックした地面へ歩く・キー・ドラッグで見まわす・ぶつかると止まる・速さの切りかえ。

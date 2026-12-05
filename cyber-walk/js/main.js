@@ -1,0 +1,203 @@
+// 電脳の街を歩く: 読みこみ・描く・さわる・画面の文字。
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { buildCity, applyLook, LOOKS, BG, label } from './city.js';
+import { Walls, Walker, EYE, REAL, KEYS } from './walk.js';
+
+const $ = id => document.getElementById(id);
+const cv = $('cv');
+const HOW = ['点群（測量で取った点の集まり）の中央値', '航空写真から図にした、いちばん高い所', '測れなかったので一律 3 m'];
+
+// ---------- 読みこむ街 ----------
+// 手元（試す駅）のデータは data-local/（Git に入れない）。公開する街は data/places.json に並べる。
+async function loadPack() {
+  const want = new URLSearchParams(location.search).get('p');
+  const tryJson = async u => { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch { return null; } };
+  if (!want || want === 'local') { const p = await tryJson('data-local/local.json'); if (p) return p; }
+  const list = (await tryJson('data/places.json')) || [];
+  const pl = list.find(x => x.id === want) || list[0];
+  return pl ? tryJson(`data/${pl.id}.json`) : null;
+}
+
+const pack = await loadPack();
+if (!pack) { $('cardMain').textContent = '街のデータがまだありません'; $('ctl').hidden = true; throw new Error('no pack'); }
+const M = pack.meta;
+
+// ---------- 描く道具 ----------
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+const DPR = Math.min(devicePixelRatio, 1.5);
+renderer.setPixelRatio(DPR);
+renderer.setClearColor(BG);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(70, 1, 0.2, 2500);
+camera.rotation.order = 'YXZ';
+const city = buildCity(pack);
+scene.add(city.group);
+for (const m of city.mats) m.uniforms.uDpr.value = DPR;
+
+const station = pack.bldgs.find(b => b.pass && b.n === M.name + '駅') || pack.bldgs.find(b => b.pass);
+if (station) {
+  const s = label(station.n, 7);
+  const look = M.start.look || [0, 0];
+  s.position.set(look[0], (station.h || station.z) + 7, -look[1]);
+  scene.add(s);
+}
+// 行き先の印（地面の輪）
+const marker = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.85, 40).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, depthWrite: false }));
+marker.visible = false; marker.renderOrder = 4;
+scene.add(marker);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.8, 0.4, 0.1);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+function resize() {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  renderer.setSize(w, h, false); composer.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  dirty = true; kick();
+}
+
+// ---------- 見た目の切りかえ ----------
+let lookKey = 'a';
+function setLook(k) {
+  lookKey = k; const L = LOOKS[k];
+  applyLook(city.mats[0], L, false);
+  applyLook(city.mats[1], L, true); // 駅の箱はいつも すける箱（通りぬけられる）
+  [bloom.strength, bloom.radius, bloom.threshold] = L.bloom;
+  for (const b of $('look').children) b.classList.toggle('on', b.dataset.k === k);
+  dirty = true; kick();
+}
+
+// ---------- 歩く ----------
+const walls = new Walls(pack.bldgs);
+const me = new Walker(walls, M.start, M.half);
+function setSpeed(m) {
+  me.mul = m;
+  for (const b of $('speed').children) b.classList.toggle('on', +b.dataset.s === m);
+}
+
+// ---------- 画面の文字 ----------
+const card = (main, sub) => { $('cardMain').innerHTML = main; $('cardSub').textContent = sub; };
+function startCard() {
+  card(`<b>${esc(station ? station.n : M.name)}</b> の前に立っています`, '地面にさわると歩く・なぞって見まわす・建物にさわると高さ');
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let statusT = 0;
+function status(t) { $('status').textContent = t; statusT = 3; kick(); } // 3 秒で消える（消すために回す）
+
+function showBuilding(id) {
+  const b = pack.bldgs[id];
+  for (const m of city.mats) m.uniforms.uSel.value = -1;
+  if (!b) { startCard(); return; }
+  (b.pass ? city.mats[1] : city.mats[0]).uniforms.uSel.value = id;
+  const use = b.u && b.u !== '不明' ? `　${esc(b.u)}` : '';
+  const nm = b.n ? `${esc(b.n)}　` : '';
+  if (b.pass) card(`${nm}高さ <b>${b.h.toFixed(1)} m</b>${use}`, 'データでは駅全体が1つの箱。ここでは通りぬけられるようにした');
+  else card(`${nm}高さ <b>${b.h.toFixed(1)} m</b>${use}`, `測り方: ${HOW[b.m] ?? 'データに書いてない'}（${b.y || '—'}年）`);
+  dirty = true; kick();
+}
+
+// 出典（PLATEAU は市の著作物。加工したことと、国が作ったものではないことを書く）
+const city2 = M.plateau.city ? `${M.plateau.city}（${M.plateau.year}年度）` : '';
+const SRC = [
+  `建物: 3D都市モデル（Project PLATEAU）${city2}を加工して作成（<a href="https://www.mlit.go.jp/plateau/site-policy/" target="_blank" rel="noopener">利用条件</a>）`,
+  `道・線路・川: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>`,
+];
+// 画面の下は短く（全文は「このアプリについて」）
+$('credit').innerHTML = '建物 © 3D都市モデル PLATEAU（加工）　道 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors・<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>　<button id="srcBtn" class="link">出典</button>';
+$('srcList').innerHTML = SRC.map(s => `<li>${s}</li>`).join('') +
+  '<li>描画: <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a>（MIT）</li>' +
+  '<li>このアプリはデータを加工して表示しています。国土交通省や市が作ったものではありません。</li>';
+
+// ---------- さわる・ドラッグ ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+function pick(x, y) {
+  const r = cv.getBoundingClientRect();
+  ndc.set((x - r.left) / r.width * 2 - 1, -(y - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects([city.solidMesh, city.passMesh], false);
+  const gp = new THREE.Vector3(), hitG = ray.ray.intersectPlane(ground, gp);
+  const gd = hitG ? camera.position.distanceTo(gp) : Infinity;
+  const bidOf = h => h.object.geometry.attributes.aBid.getX(h.face.a);
+  const solid = hits.find(h => h.object === city.solidMesh), passH = hits.find(h => h.object === city.passMesh);
+  if (solid && solid.distance < gd) return { bid: bidOf(solid) };
+  // 駅の箱は通りぬけられるので、地面に当たるクリックは歩くほう（空のほうをさわると駅の高さ）
+  if (hitG && gd < M.half) return { e: gp.x, n: -gp.z };
+  return passH ? { bid: bidOf(passH) } : null;
+}
+let down = null;
+cv.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  if (down) { down.moved = true; return; } // 2本目の指: 歩かない（2本指の操作は A2）
+  down = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => {
+  if (!down || e.pointerId !== down.id) return;
+  const dx = e.clientX - down.x, dy = e.clientY - down.y;
+  if (!down.moved && Math.hypot(dx, dy) < 6) return;
+  down.moved = true; cv.classList.add('drag');
+  me.yaw += dx * 0.0045; me.pitch = Math.max(-1.3, Math.min(1.3, me.pitch + dy * 0.0045));
+  down.x = e.clientX; down.y = e.clientY;
+  dirty = true; kick();
+});
+cv.addEventListener('pointerup', e => {
+  if (down && e.pointerId !== down.id) return;
+  cv.classList.remove('drag');
+  if (down && !down.moved) {
+    const p = pick(e.clientX, e.clientY);
+    if (p && p.bid !== undefined) showBuilding(p.bid);
+    else if (p) { me.target = { e: p.e, n: p.n }; marker.position.set(p.e, 0.05, -p.n); marker.visible = true; }
+  }
+  down = null; kick();
+});
+cv.addEventListener('pointercancel', () => { down = null; cv.classList.remove('drag'); });
+addEventListener('keydown', e => {
+  if (!KEYS.has(e.code) || e.target.closest?.('dialog')) return;
+  e.preventDefault(); me.keys.add(e.code); kick();
+});
+addEventListener('keyup', e => me.keys.delete(e.code));
+addEventListener('blur', () => me.keys.clear());
+
+$('look').addEventListener('click', e => { const k = e.target.dataset.k; if (k) setLook(k); });
+$('speed').addEventListener('click', e => { const s = +e.target.dataset.s; if (s) { setSpeed(s); status(s === 1 ? `本当の歩く速さ（秒速 ${REAL} m）` : `本当の歩く速さの ${s} 倍（秒速 ${(REAL * s).toFixed(1)} m）`); } });
+function openAbout(src) {
+  me.keys.clear(); me.target = null; marker.visible = false; // 裏で歩き続けない
+  const d = $('about'); d.showModal();
+  if (src) { const det = $('srcDetails'); det.open = true; det.scrollIntoView({ block: 'nearest' }); }
+}
+$('aboutBtn').addEventListener('click', () => openAbout(false));
+$('srcBtn').addEventListener('click', () => openAbout(true));
+
+// ---------- 描く（変わったときだけ） ----------
+let dirty = true, running = false, last = 0, paused = false;
+function kick() { if (!running && !paused) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+function frame(now) {
+  if (paused) { running = false; return; }
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const r = me.update(dt);
+  if (r.blocked) { status('建物にぶつかって止まりました（建物の中には入れません）'); }
+  if (r.edge) status('ここから先は、街のデータを読みこんでいません');
+  if (r.arrived || r.blocked || r.edge || !me.target) marker.visible = false;
+  if (marker.visible) { const k = 1 + 0.15 * Math.sin(now / 150); marker.scale.set(k, 1, k); }
+  if (statusT > 0) { statusT -= dt; if (statusT <= 0) $('status').textContent = ''; }
+  const anim = me.moving || marker.visible || statusT > 0;
+  if (r.moved || me.moving || marker.visible || dirty) {
+    camera.position.set(me.e, EYE, -me.n);
+    camera.rotation.set(me.pitch, me.yaw, 0);
+    composer.render();
+    dirty = false;
+  }
+  if (anim || dirty) requestAnimationFrame(frame); else running = false;
+}
+Power.on({ pause() { paused = true; me.keys.clear(); }, resume() { paused = false; dirty = true; kick(); } });
+
+addEventListener('resize', resize);
+setLook('a'); setSpeed(5); startCard();
+resize();
+window.__cw = { me, camera, bloom, city, renderer, composer, pick, setLook, showBuilding, render: () => { dirty = true; kick(); } };

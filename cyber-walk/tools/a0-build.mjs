@@ -5,15 +5,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   OUT, cachedFetch, decodeMVT, tile2lonlat, lonlat2tile, makeENU, lonlat2enu, ecef2llh,
-  parseB3dm, dracoReady, decodeDracoPrimitive,
-} from './lib-geo.mjs';
+  parseB3dm, dracoReady, decodeDracoPrimitive, UA } from './lib-geo.mjs';
 
 const start = JSON.parse(fs.readFileSync(new URL('../local-start.json', import.meta.url), 'utf8'));
 const HALF = start.half || 600;
 const GEOID = start.geoid;   // 試す市のジオイド高（god-view/data/plateau-bldg.js の索引の値。local-start.json）
 
 // --- 1. OpenFreeMap: 駅の位置（OSM の railway station の点） ---
-const tj = JSON.parse(await (await fetch('https://tiles.openfreemap.org/planet')).text());
+const tj = JSON.parse(await (await fetch('https://tiles.openfreemap.org/planet', { headers: UA })).text());
 const tileUrl = tj.tiles[0];
 const [cx, cy] = lonlat2tile(14, start.lon, start.lat);
 const tiles = [];

@@ -40,11 +40,13 @@ export function makeENU(lon0, lat0) {
 export function lonlat2enu(enu, lon, lat, h = 0) { const p = llh2ecef(lon, lat, h); return enu(p[0], p[1], p[2]); }
 
 // --- 取ってきたものを out/cache に残す（2回目からは読みに行かない） ---
+// OpenFreeMap の利用条件: 手元へまとめて取るときは、1回 3,000 タイル・50 MB まで、同時に 4 本まで、自分だとわかる User-Agent を付ける
+export const UA = { 'User-Agent': 'manabi-lab-cyber-walk-tools/0.1 (offline preprocessing, few tiles)' };
 export async function cachedFetch(url, name) {
   const dir = path.join(OUT, 'cache'); fs.mkdirSync(dir, { recursive: true });
   const f = path.join(dir, name);
   if (fs.existsSync(f)) return fs.readFileSync(f);
-  const r = await fetch(url);
+  const r = await fetch(url, { headers: UA });
   if (!r.ok) throw new Error(r.status + ' ' + url);
   const b = Buffer.from(await r.arrayBuffer());
   fs.writeFileSync(f, b);

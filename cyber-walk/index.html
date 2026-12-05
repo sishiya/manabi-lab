@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>電脳の街を歩く</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23060b1c'/><path d='M14 50V26h12v24M30 50V14h12v36M46 50V32h6v18' fill='none' stroke='%2350d8ff' stroke-width='3'/></svg>">
+<script>/* アクセス解析 Google Analytics 4（GitHub Pages で開いたときだけ。ローカル・Artifact では読まない。RULES 8.1） */(function(){if(location.hostname!=='sishiya.github.io')return;var id='G-E2VPYKV2Y9',s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false});})();</script>
+<script src="../assets/power.js?v=1"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" role="img" aria-label="地図のデータだけでできた街を、人の目の高さで見たところ"></canvas>
+
+  <header id="top">
+    <h1>電脳の街を歩く</h1>
+    <button id="aboutBtn" class="ghost">このアプリについて</button>
+  </header>
+  <p id="legend"><span class="key" style="--c:#3f8fd8"></span>道 <span class="key" style="--c:#ff5fd2"></span>線路 <span class="key" style="--c:#ffc640"></span>高架・橋</p>
+
+  <div id="hud">
+    <div id="card" aria-live="polite">
+      <p id="cardMain">読みこみ中…</p>
+      <p id="cardSub"></p>
+    </div>
+    <div id="ctl">
+      <div id="look" class="seg" role="group" aria-label="光らせ方">
+        <button data-k="a" class="on">輪郭が光る</button><button data-k="b">すける箱</button><button data-k="c">細い線</button>
+      </div>
+      <div id="speed" class="seg" role="group" aria-label="歩く速さ">
+        <button data-s="5" class="on">早歩き ×5</button><button data-s="1">本当の速さ</button>
+      </div>
+    </div>
+    <p id="status"></p>
+  </div>
+
+  <footer id="credit"></footer>
+</div>
+
+<dialog id="about">
+  <h2>このアプリについて</h2>
+  <p>本物の街を、<b>地図のデータだけ</b>で作りなおしました。写真は画面に出していません。データにない看板・木・人は、この街にはありません。</p>
+  <details><summary>建物の箱はどうやって作った？</summary>
+    <p>国の 3D 都市モデル「PLATEAU」の、いちばん簡単な形（LOD1）を使っています。建物を真上から見た形を、測った高さまで地面からまっすぐ持ち上げた箱です。高さは多くの建物で、測量で取った点の集まり（点群）の中央値です。測れなかった建物は一律 3 m です。</p>
+    <p>建物の中・屋根の形・ひさしはありません。駅のように高架の下に道がある所も、データでは 1 つの箱です。この画面では駅の箱だけ、通りぬけられるようにしています。</p>
+    <p>地面は平らにして、箱はそこから測った高さまで立てています（本当の地面の高低差は描いていません）。高さ 1 m 未満の箱は省いています。</p>
+  </details>
+  <details><summary>道・線路・川は？</summary>
+    <p>OpenStreetMap（みんなで作る地図）の線を、地面に光る帯で引いています。<span class="key" style="--c:#3f8fd8"></span>道　<span class="key" style="--c:#ff5fd2"></span>線路　<span class="key" style="--c:#ffc640"></span>高架・橋（道も線路も）。高架・橋はデータに高さがないので、地面に引いています。</p>
+  </details>
+  <details><summary>うごかし方</summary>
+    <p>地面をクリック（タップ）するとそこまで歩きます。ドラッグで見まわします。キーボードは W・A・S・D と矢印。建物にさわると、その高さと測り方が出ます。建物には入れません。</p>
+    <p>ふつうは本当の歩く速さ（秒速 1.3 m）の 5 倍で進みます。「本当の速さ」に切りかえられます。</p>
+  </details>
+  <details id="srcDetails"><summary>おもな出どころ</summary>
+    <ul id="srcList"></ul>
+  </details>
+  <form method="dialog"><button class="primary">とじる</button></form>
+</dialog>
+
+<script type="importmap">{"imports":{
+  "three":"../lib/three@0.185.1/build/three.module.min.js",
+  "three/addons/":"../lib/three@0.185.1/examples/jsm/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

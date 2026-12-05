@@ -2,10 +2,10 @@
 // 使い方: node cyber-walk/tools/a0-probe.mjs   （試す駅は cyber-walk/local-start.json。Git に入れない）
 import fs from 'node:fs';
 import path from 'node:path';
-import { OUT, cachedFetch, decodeMVT, tile2lonlat, lonlat2tile, parseB3dm } from './lib-geo.mjs';
+import { OUT, cachedFetch, decodeMVT, tile2lonlat, lonlat2tile, parseB3dm, UA } from './lib-geo.mjs';
 
 const start = JSON.parse(fs.readFileSync(new URL('../local-start.json', import.meta.url), 'utf8'));
-const tj = JSON.parse(await (await fetch('https://tiles.openfreemap.org/planet')).text());
+const tj = JSON.parse(await (await fetch('https://tiles.openfreemap.org/planet', { headers: UA })).text());
 const tileUrl = tj.tiles[0];
 console.log('OpenFreeMap tiles:', tileUrl, 'maxzoom', tj.maxzoom);
 
