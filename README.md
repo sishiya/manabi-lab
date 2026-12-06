@@ -38,8 +38,6 @@
 | フォルダ | アプリ |
 |---|---|
 | `moon-swap/` | 月を入れかえたら |
-| `self-measure/` | 測ってわかる自分 |
-| `cd-rainbow/` | CDの虹色のしくみ |
 | `slime-maze/` | 粘菌が迷路を解くまで |
 | `tilt-shift/` | ジオラマに見えるわけ |
 | `voice-meter/` | 声のものさし |
