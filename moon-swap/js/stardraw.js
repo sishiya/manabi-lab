@@ -16,7 +16,7 @@ const toS = (c, k) => c.map(v => encS(v * k));
 
 function drawStarScene(g, w, h, st) {
   const { s, o, fov } = st;
-  const ppd = w / fov, hy0 = Math.round(h * 0.8), up = Math.max(0, h * 0.42 - (hy0 - ALT * ppd)), hy = hy0 + up, sky = Math.min(hy, h);
+  const ppd = w / fov, hy0 = Math.round(h * 0.8), up = camUp(w, h, ppd, hy0, o.ang), hy = hy0 + up, sky = Math.min(hy, h);
   if (o.inside) { drawInsideStar(g, w, h, o.diskRGB); return; }
   // 地面の明るさ = いまの太陽が高さ 16° のときのルクス × 目に見える光の比 ＋ 星あかり
   const lx = sunLux(ALT) * o.vis + STARLIGHT_LUX;

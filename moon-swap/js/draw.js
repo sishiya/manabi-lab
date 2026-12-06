@@ -31,10 +31,17 @@ function sunLux(alt) {
 }
 const STARLIGHT_LUX = 0.001;   // 星あかり・夜空の光。−18° の表の値にもふくまれているので、深い夜では少し二重になる（わずか）
 
+// カメラを上げる量。星の中心が上から 42% より上に出るときに上げる。
+// とても横長の景色（スマホの横向き）では 42% だと水平線が外へ出てしまうので、星の円が上の端に入るだけ上げる
+function camUp(w, h, ppd, hy0, ang) {
+  const top = w / h >= 1.8 ? Math.min(h * 0.42, Math.max(h * 0.15, (ang / 2) * ppd + h * 0.06)) : h * 0.42;
+  return Math.max(0, top - (hy0 - ALT * ppd));
+}
+
 function drawScene(g, w, h, st) {
   const { b, c, ph, fov } = st;
   // 星が画面の上に出るとき（望遠）は、カメラを星のほうへ上げる。水平線は下へ（画面の外へ出ることもある）
-  const ppd = w / fov, hy0 = Math.round(h * 0.8), up = Math.max(0, h * 0.42 - (hy0 - ALT * ppd)), hy = hy0 + up, sky = Math.min(hy, h);
+  const ppd = w / fov, hy0 = Math.round(h * 0.8), up = camUp(w, h, ppd, hy0, c.ang), hy = hy0 + up, sky = Math.min(hy, h);
   if (c.inside) { drawInside(g, w, h); return; }
   // 地面の明るさ = 星の光 + 太陽（薄明・昼）+ 星あかり → 空の明るさ（0.1 ルクスで夜、1 万ルクスで昼の色）
   const sun = sunSky(ph);
