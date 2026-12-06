@@ -9,12 +9,15 @@ const rho = b => b.m / vol(b.r);
 // 満ち欠けの明るさ（ランベルトの球。alpha は位相角、0 で満ちている）
 const lambert = a => (Math.sin(a) + (Math.PI - a) * Math.cos(a)) / Math.PI;
 
+// 球の見かけの直径（度）: 球に接する視線の角度 = 2·asin(半径/中心までの距離)。近くて大きい星ほど atan との差が大きい（木星で 1.6%）
+const sphereAng = (r, d) => 2 * Math.asin(Math.min(1, r / d)) * DEG;
+
 function calc(b, d = D_MOON) {
   const moon = BODIES[0];
   const o = { id: b.id };
-  o.ang = 2 * Math.atan(b.r / d) * DEG;                       // 空での直径（度）
-  o.angMoon = o.ang / (2 * Math.atan(moon.r / D_MOON) * DEG);
-  if (b.rings) { const R = b.rings[b.rings.length - 1][1]; o.angRing = 2 * Math.atan(R / d) * DEG; }
+  o.ang = sphereAng(b.r, d);                                  // 空での直径（度）
+  o.angMoon = o.ang / sphereAng(moon.r, D_MOON);
+  if (b.rings) { const R = b.rings[b.rings.length - 1][1]; o.angRing = 2 * Math.atan(R / d) * DEG; }   // 環は平らな円板なので atan
   // ひと月（ふたつの重さの合計で回る）と、満ち欠けのくり返し（太陽に対して）
   const sec = 2 * Math.PI * Math.sqrt(Math.pow(d * 1e3, 3) / (G * (EARTH.m + b.m)));
   o.periodDays = sec / 86400;

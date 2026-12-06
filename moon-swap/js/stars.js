@@ -9,18 +9,19 @@ const SIGMA = 5.670374e-8;
 // note: 画面の説明に出す値の幅
 // V・dpc: 見かけの明るさ（V 等級。目の感じ方に近い）と距離（パーセク）。目に見える光はここから出す（黒体の式だけだと赤い星が明るすぎる）
 // rAu: 半径の幅（au。星の中に入るときの説明に）
+const MV_SUN = 4.81;                // 太陽の V 等級の絶対等級（Willmer 2018）
 const SUNS = [
-  { id: 'sun', name: '太陽', chip: '太陽', R: 1, T: 5772, L: 1, M: 1, Mv: 4.83, note: 'IAU の基準値' },
-  { id: 'proxima', name: 'プロキシマ・ケンタウリ', chip: 'プロキシマ（赤色矮星）', R: 0.154, T: 3000, L: 0.00157, M: 0.122, V: 11.13, dpc: 1.301, note: '半径は 0.148〜0.162 倍、温度は 2,800〜3,050 K と測り方で幅がある。重さは Kervella ほか 2017。半径と温度から出す明るさとは 1 割ほど合わない' },
-  { id: 'epseri', name: 'エリダヌス座イプシロン', chip: 'イプシロン（オレンジ色）', R: 0.735, T: 5084, L: 0.32, M: 0.82, V: 3.73, dpc: 3.22, note: '半径・温度は干渉計の測定（Baines・Armstrong 2012）' },
-  { id: 'sirius', name: 'シリウス', chip: 'シリウス', R: 1.711, T: 9940, L: 25.4, M: 2.063, V: -1.46, dpc: 2.64, note: '半径は干渉計の測定（Davis ほか 2011）、重さは Bond ほか 2017' },
-  { id: 'rigel', name: 'リゲル', chip: 'リゲル（青白い超巨星）', R: 78.9, T: 12100, L: 120000, M: 18, V: 0.13, dpc: 264, note: '半径・温度・明るさは Moravveji ほか 2012（距離はヒッパルコス 264 pc。距離の見積もりで値は変わる）。重さは模型で約 18 倍（23 倍とする研究もある）' },
-  { id: 'betelgeuse', name: 'ベテルギウス', chip: 'ベテルギウス（赤色超巨星）', R: 764, T: 3600, L: 88000, M: 18, V: 0.42, dpc: 168, rAu: [3.3, 4.1], note: '半径 700〜880 倍・重さ 16.5〜19 倍・距離 168 pc（Joyce ほか 2020）。明るさは半径と温度から出した。見かけの明るさは 0.0〜1.6 等で変わる（ふだんの 0.42 等とした）' },
-  { id: 'siriusb', name: 'シリウスB', chip: 'シリウスB（白色矮星）', R: 0.0081, T: 25400, L: 0.0245, M: 1.018, V: 8.44, dpc: 2.64, note: '半径・温度・重さは Bond ほか 2017' },
+  { id: 'sun', name: '太陽', chip: '太陽', R: 1, T: 5772, L: 1, M: 1, Mv: MV_SUN, note: '温度は IAU の基準値。V 等級の絶対等級 4.81 は Willmer 2018' },
+  { id: 'proxima', name: 'プロキシマ・ケンタウリ', chip: 'プロキシマ（赤色矮星）', R: 0.141, T: 3050, L: 0.00155, M: 0.122, V: 11.13, dpc: 1.302, note: '半径・温度・明るさは Anglada-Escudé ほか 2016 の組（半径は 0.14〜0.16 倍、温度は 2,800〜3,050 K と測り方で幅がある）。重さは Kervella ほか 2017' },
+  { id: 'epseri', name: 'エリダヌス座イプシロン', chip: 'イプシロン（オレンジ色）', R: 0.74, T: 5039, L: 0.32, M: 0.82, V: 3.73, dpc: 3.22, note: '半径・温度・明るさ・重さとも Baines・Armstrong 2012（干渉計の測定から）' },
+  { id: 'sirius', name: 'シリウス', chip: 'シリウス', R: 1.711, T: 9940, L: 25.4, M: 2.063, V: -1.46, dpc: 2.64, note: '半径は干渉計の測定（Davis ほか 2011）、温度は Adelman 2004、明るさは Liebert ほか 2005、重さは Bond ほか 2017' },
+  { id: 'rigel', name: 'リゲル', chip: 'リゲル（青白い超巨星）', R: 78.9, T: 12100, L: 120000, M: 18, V: 0.13, Av: 0.16, dpc: 264, note: '半径・温度・明るさは Moravveji ほか 2012（距離はヒッパルコス 264 pc。距離の見積もりで値は変わる）。重さは模型で約 18 倍（23 倍とする研究もある）。星間のちりで暗くなるぶん 0.16 等を直した（色超過 0.05 から）' },
+  { id: 'betelgeuse', name: 'ベテルギウス', chip: 'ベテルギウス（赤色超巨星）', R: 764, T: 3600, L: 88000, M: 18, V: 0.42, Av: 0.62, dpc: 168, rAu: [3.3, 4.1], note: '半径 700〜880 倍・重さ 16.5〜19 倍・距離 168 pc（Joyce ほか 2020）、温度と星間のちりで暗くなるぶん 0.62 等（Levesque・Massey 2020）。明るさは半径と温度から出した。見かけの明るさは 0.0〜1.6 等で変わる（ふだんの 0.42 等とした）' },
+  { id: 'siriusb', name: 'シリウスB', chip: 'シリウスB（白色矮星）', R: 0.008098, T: 25369, L: 0.02448, M: 1.018, V: 8.44, dpc: 2.64, note: '半径・温度・明るさ・重さは Bond ほか 2017、見かけの明るさ 8.44 等は Holberg ほか 1998' },
   { id: 'bh', name: '太陽と同じ重さのブラックホール', chip: 'ブラックホール', R: 2.953 / RSUN_KM, T: 0, L: 0, M: 1, bh: true, note: '大きさは事象の地平線（半径 約 3 km）' },
 ];
 // 絶対等級（10 pc から見た明るさ）
-for (const s of SUNS) if (s.V != null) s.Mv = s.V - 5 * Math.log10(s.dpc / 10);
+for (const s of SUNS) if (s.V != null) s.Mv = s.V - (s.Av || 0) - 5 * Math.log10(s.dpc / 10);
 
 // ---- 光の色（スペクトル → 画面の色） ----
 // CIE 1931 の色合わせ関数の解析式（Wyman・Sloan・Shirley 2013, JCGT 2(2) の式4）
@@ -66,11 +67,11 @@ function starCalc(st, mode) {
   o.warmNone = mode === 'warm' && !(st.L > 0);
   const rKm = st.R * RSUN_KM, dKm = o.d * AU_KM;
   o.inside = rKm >= dKm;
-  o.ang = 2 * Math.atan(rKm / dKm) * DEG;                              // 空での直径（度）
-  o.angSun = o.ang / (2 * Math.atan(RSUN_KM / AU_KM) * DEG);
+  o.ang = sphereAng(rKm, dKm);                                         // 空での直径（度）
+  o.angSun = o.ang / sphereAng(RSUN_KM, AU_KM);
   o.years = Math.sqrt(Math.pow(o.d, 3) / (st.M + 3.003e-6));          // ケプラーの第3法則（年・au・太陽の重さ）
   o.flux = st.L / (o.d * o.d);                                         // 地球に届く光（全部の波長）、いまの何倍
-  o.vis = st.Mv != null ? Math.pow(10, -0.4 * (st.Mv - 4.83)) / (o.d * o.d) : 0;   // 目に見える光、いまの何倍（観測の等級から）
+  o.vis = st.Mv != null ? Math.pow(10, -0.4 * (st.Mv - MV_SUN)) / (o.d * o.d) : 0;   // 目に見える光、いまの何倍（観測の等級から）
   o.visBB = o.flux * visFrac(st.T) / VIS_SUN;                          // 黒体とした場合（くらべ用）
   // ならし温度（温室効果なし）: T = [ (S(1−A)/4 + 地球の中の熱) / σ ]^(1/4)
   const S = 1361 * o.flux;
